@@ -209,7 +209,7 @@ function App() {
         <div className="workspace-label">WORKSPACE KANTOR</div>
         <nav className="main-nav">
           {navItems.map(({ id, label, icon: Icon, badge }) => {
-            const dynamicBadge = id === 'kegiatan' ? activities.length : badge
+            const dynamicBadge = id === 'kegiatan' ? activities.length : id === 'administrasi' ? requests.length : badge
             return <button key={id} className={`nav-item ${activePage === id ? 'active' : ''}`} onClick={() => handleNavigate(id)}>
               <Icon size={18} strokeWidth={activePage === id ? 2.5 : 2} /><span>{label}</span>{!isAuthenticated && id !== 'dashboard' && <LockKeyhole size={13} className="nav-lock" />}{dynamicBadge && <em>{dynamicBadge}</em>}
             </button>
