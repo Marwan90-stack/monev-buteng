@@ -11,8 +11,8 @@ import './styles.css'
 const navItems = [
   { id: 'dashboard', label: 'Ringkasan', icon: LayoutDashboard },
   { id: 'administrasi', label: 'Administrasi Surat', icon: FileText, badge: '3' },
-  { id: 'mitra', label: 'Monitoring Petugas', icon: Handshake },
   { id: 'kegiatan', label: 'Monitoring Kegiatan', icon: CalendarRange },
+  { id: 'mitra', label: 'Monitoring Petugas', icon: Handshake },
   { id: 'anggaran', label: 'Penggunaan Anggaran', icon: Wallet },
   { id: 'pegawai', label: 'Aktivitas Pegawai', icon: Users },
   { id: 'admin', label: 'Admin', icon: ShieldCheck },
