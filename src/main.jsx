@@ -1,0 +1,267 @@
+import { StrictMode, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import {
+  Activity, ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, ChevronDown, ClipboardCheck,
+  Clock3, Download, FileCheck2, FilePlus2, FileText, Handshake, LayoutDashboard, LogOut,
+  Menu, MoreHorizontal, Search, Settings, ShieldCheck, Sparkles, TrendingUp, Users, Wallet,
+  X, CircleHelp, CheckCircle2, AlertCircle, Plus, Filter, LockKeyhole
+} from 'lucide-react'
+import './styles.css'
+
+const navItems = [
+  { id: 'dashboard', label: 'Ringkasan', icon: LayoutDashboard },
+  { id: 'administrasi', label: 'Administrasi Surat', icon: FileText, badge: '3' },
+  { id: 'mitra', label: 'Monitoring Mitra', icon: Handshake },
+  { id: 'anggaran', label: 'Penggunaan Anggaran', icon: Wallet },
+  { id: 'pegawai', label: 'Aktivitas Pegawai', icon: Users },
+]
+
+const activities = [
+  { type: 'surat', title: 'Pengajuan surat keluar baru', desc: 'Bagian Umum · SK/OUT/2024/019', time: '12 menit lalu', tone: 'purple' },
+  { type: 'mitra', title: 'Laporan mitra diperbarui', desc: 'PT Nusantara Data · Proyek Satu Data', time: '1 jam lalu', tone: 'orange' },
+  { type: 'budget', title: 'Realisasi anggaran dicatat', desc: 'Kegiatan Rapat Koordinasi', time: '3 jam lalu', tone: 'green' },
+  { type: 'staff', title: 'Dina menyelesaikan tugas', desc: 'Rekap evaluasi mingguan', time: 'Kemarin, 16:40', tone: 'blue' },
+]
+
+const initialRequests = [
+  { id: 'SK/OUT/2024/019', subject: 'Undangan Rapat Koordinasi Triwulan IV', kind: 'Surat Keluar', requester: 'Budi Santoso', date: '18 Des 2024', status: 'Menunggu persetujuan' },
+  { id: 'SK/2024/088', subject: 'Penetapan Tim Pelaksana Kegiatan', kind: 'Surat Keputusan', requester: 'Siti Aminah', date: '17 Des 2024', status: 'Disetujui' },
+  { id: 'ST/2024/112', subject: 'Perjalanan Dinas Monitoring Mitra', kind: 'Surat Tugas', requester: 'Rudi Hartono', date: '16 Des 2024', status: 'Menunggu persetujuan' },
+]
+
+const partners = [
+  { name: 'PT Nusantara Data', project: 'Pengembangan Sistem Informasi', person: 'Andi Wijaya', progress: 78, status: 'Berjalan', due: '28 Des 2024', color: 'teal' },
+  { name: 'CV Bina Karya', project: 'Pemeliharaan Infrastruktur', person: 'Maya Putri', progress: 54, status: 'Berjalan', due: '14 Jan 2025', color: 'violet' },
+  { name: 'PT Solusi Mandiri', project: 'Konsultansi Evaluasi', person: 'Fajar Nugroho', progress: 100, status: 'Selesai', due: '20 Des 2024', color: 'blue' },
+]
+
+const allPartners = [
+  ...partners,
+  { name: 'CV Arunika Jaya', project: 'Penyediaan Alat Tulis Kantor', person: 'Nadia Safitri', progress: 35, status: 'Berjalan', due: '24 Jan 2025', color: 'orange' },
+  { name: 'PT Karya Utama', project: 'Jasa Konsultansi Perencanaan', person: 'Rizky Pratama', progress: 0, status: 'Belum mulai', due: '10 Feb 2025', color: 'blue' },
+]
+
+const formatRupiah = (value) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
+
+function App() {
+  const [activePage, setActivePage] = useState('dashboard')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [showRequestModal, setShowRequestModal] = useState(false)
+  const [showNotifications, setShowNotifications] = useState(false)
+  const [searchTerm, setSearchTerm] = useState('')
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const [showLoginModal, setShowLoginModal] = useState(false)
+  const [pendingPage, setPendingPage] = useState(null)
+  const [toast, setToast] = useState('')
+  const [requests, setRequests] = useState(initialRequests)
+
+  // TODO API FastAPI: Ganti data lokal dengan fetch('/api/dashboard/summary') saat backend siap.
+  // TODO API FastAPI: Panggil fungsi ini ketika halaman dibuka untuk mengambil ringkasan terbaru.
+  const refreshDashboardData = () => setToast('Data ringkasan diperbarui (mode demo)')
+
+  // TODO API FastAPI: Ganti penambahan lokal ini dengan POST /api/administrasi/requests menggunakan FormData/JSON.
+  // TODO API FastAPI: Setelah berhasil, panggil GET /api/administrasi/requests agar tabel tersinkron dengan server.
+  const handleCreateRequest = (request) => {
+    setRequests((current) => [{ ...request, id: `DRAFT/${String(current.length + 1).padStart(3, '0')}`, date: 'Hari ini' }, ...current])
+    setShowRequestModal(false)
+    setToast('Pengajuan berhasil disimpan sebagai draft')
+  }
+
+  const handleNavigate = (pageId) => {
+    if (pageId === 'dashboard' || isAuthenticated) {
+      setActivePage(pageId)
+      setSidebarOpen(false)
+      return
+    }
+    setPendingPage(pageId)
+    setShowLoginModal(true)
+    setSidebarOpen(false)
+  }
+
+  // TODO API FastAPI: Ganti validasi lokal ini dengan POST /api/auth/login dan simpan access token secara aman.
+  // TODO API FastAPI: Setelah berhasil login, ambil profil pengguna dari GET /api/auth/me untuk menampilkan nama dan peran.
+  const handleLogin = ({ username, password }) => {
+    if (username !== 'admin' || password !== 'monev2024') return { success: false, message: 'Username atau password belum benar.' }
+    setIsAuthenticated(true)
+    setActivePage(pendingPage || 'administrasi')
+    setPendingPage(null)
+    setShowLoginModal(false)
+    setToast('Login berhasil. Selamat datang kembali!')
+    return { success: true }
+  }
+
+  const handleLogout = () => {
+    // TODO API FastAPI: Panggil POST /api/auth/logout dan hapus access token saat backend autentikasi sudah tersedia.
+    setIsAuthenticated(false)
+    setActivePage('dashboard')
+    setToast('Anda sudah keluar dari akun.')
+  }
+
+  const pageTitle = navItems.find((item) => item.id === activePage)?.label ?? 'Ringkasan'
+
+  return (
+    <div className="app-shell">
+      <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
+        <div className="brand">
+          <div className="brand-mark"><Sparkles size={19} /></div>
+          <div><strong>ruang<span>monev</span></strong><small>Monitoring lebih mudah</small></div>
+          <button className="icon-button mobile-close" onClick={() => setSidebarOpen(false)}><X size={19} /></button>
+        </div>
+        <div className="workspace-label">WORKSPACE KANTOR</div>
+        <nav className="main-nav">
+          {navItems.map(({ id, label, icon: Icon, badge }) => (
+            <button key={id} className={`nav-item ${activePage === id ? 'active' : ''}`} onClick={() => handleNavigate(id)}>
+              <Icon size={18} strokeWidth={activePage === id ? 2.5 : 2} /><span>{label}</span>{!isAuthenticated && id !== 'dashboard' ? <LockKeyhole size={13} className="nav-lock" /> : badge && <em>{badge}</em>}
+            </button>
+          ))}
+        </nav>
+        <div className="sidebar-bottom">
+          <button className="nav-item"><CircleHelp size={18} /><span>Pusat bantuan</span></button>
+          <button className="nav-item"><Settings size={18} /><span>Pengaturan</span></button>
+          <div className="profile-card"><div className="avatar avatar-small">AR</div><div><strong>{isAuthenticated ? 'Andi Ramadhan' : 'Pengunjung'}</strong><small>{isAuthenticated ? 'Administrator' : 'Belum login'}</small></div><MoreHorizontal size={18} /></div>
+          {isAuthenticated && <button className="logout-button" onClick={handleLogout}><LogOut size={16} /><span>Keluar dari akun</span></button>}
+        </div>
+      </aside>
+
+      <main className="main-content">
+        <header className="topbar">
+          <button className="icon-button mobile-menu" onClick={() => setSidebarOpen(true)}><Menu size={21} /></button>
+          <div className="breadcrumb"><span>Ruang Monev</span><b>/</b><strong>{pageTitle}</strong></div>
+          <div className="topbar-actions">
+            <div className="search-box"><Search size={17} /><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Cari nomor, perihal, atau pengaju..." aria-label="Cari nomor, perihal, atau nama pengaju" /></div>
+            <div className="notification-wrap">
+              <button className="icon-button notification-button" onClick={() => setShowNotifications(!showNotifications)}><Bell size={19} /><i /></button>
+              {showNotifications && <div className="notification-popover"><strong>Notifikasi</strong><p>3 pengajuan membutuhkan persetujuan Anda.</p><button onClick={() => setShowNotifications(false)}>Tandai sudah dibaca</button></div>}
+            </div>
+            <div className="top-avatar avatar">AR</div><ChevronDown size={15} className="chevron" />
+          </div>
+        </header>
+
+        {activePage === 'dashboard' && <Dashboard onNew={() => setShowRequestModal(true)} onRefresh={refreshDashboardData} />}
+        {activePage === 'administrasi' && <Administration requests={requests} searchTerm={searchTerm} onNew={() => setShowRequestModal(true)} />}
+        {activePage === 'mitra' && <PartnerMonitoring />}
+        {activePage === 'anggaran' && <BudgetMonitoring />}
+        {activePage === 'pegawai' && <StaffActivity />}
+      </main>
+
+      {showRequestModal && <RequestModal onClose={() => setShowRequestModal(false)} onSubmit={handleCreateRequest} />}
+      {showLoginModal && <LoginModal onClose={() => { setShowLoginModal(false); setPendingPage(null) }} onLogin={handleLogin} />}
+      {toast && <div className="toast"><CheckCircle2 size={18} />{toast}<button onClick={() => setToast('')}><X size={15} /></button></div>}
+    </div>
+  )
+}
+
+function Dashboard({ onNew, onRefresh }) {
+  return <div className="page-wrap">
+    <section className="welcome-row"><div><p className="eyebrow">RABU, 18 DESEMBER 2024</p><h1>Selamat pagi, Andi <span>👋</span></h1><p className="subheading">Berikut ringkasan pekerjaan kantor hari ini.</p></div><div className="welcome-actions"><button className="button button-secondary" onClick={onRefresh}><Activity size={17} />Perbarui data</button><button className="button button-primary" onClick={onNew}><Plus size={18} />Buat pengajuan</button></div></section>
+    <section className="stats-grid">
+      <StatCard icon={ClipboardCheck} label="Total pekerjaan aktif" value="28" delta="12%" note="dari bulan lalu" tone="teal" />
+      <StatCard icon={Clock3} label="Menunggu tindakan" value="07" delta="3 baru" note="perlu ditinjau" tone="orange" />
+      <StatCard icon={Handshake} label="Mitra sedang bertugas" value="12" delta="2 selesai" note="bulan ini" tone="violet" />
+      <StatCard icon={Wallet} label="Realisasi anggaran" value="68,4%" delta="Rp 1,24 M" note="dari total pagu" tone="blue" />
+    </section>
+    <section className="content-grid dashboard-grid">
+      <div className="panel progress-panel"><PanelHeading title="Progres pekerjaan kantor" action="Lihat laporan" /><div className="chart-summary"><div><strong>84%</strong><span>rata-rata progres</span></div><div className="legend"><span><i className="dot teal-dot" />Selesai 18</span><span><i className="dot orange-dot" />Berjalan 7</span><span><i className="dot gray-dot" />Belum mulai 3</span></div></div><div className="bar-chart">{[58, 72, 65, 84, 76, 90, 84, 96, 82, 88, 76, 84].map((height, index) => <div className="bar-col" key={index}><div className={`bar ${index === 7 ? 'highlight' : ''}`} style={{ height: `${height}%` }} /><small>{['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][index]}</small></div>)}</div></div>
+      <div className="panel quick-panel"><PanelHeading title="Aksi cepat" /><p className="panel-intro">Selesaikan pekerjaan rutin lebih cepat.</p><QuickAction icon={FilePlus2} title="Ajukan nomor surat" desc="Surat keluar, SK, atau ST" onClick={onNew} /><QuickAction icon={Users} title="Catat aktivitas pegawai" desc="Tambah kegiatan hari ini" /><QuickAction icon={Wallet} title="Input realisasi anggaran" desc="Catat penggunaan terbaru" /></div>
+    </section>
+    <section className="content-grid bottom-grid"><div className="panel activity-panel"><PanelHeading title="Aktivitas terbaru" action="Lihat semua" />{activities.map((item, index) => <ActivityRow key={index} {...item} />)}</div><div className="panel attention-panel"><PanelHeading title="Perlu perhatian" /><div className="attention-box red"><div className="attention-icon"><AlertCircle size={18} /></div><div><strong>3 pengajuan menunggu persetujuan</strong><p>Periksa dan tindak lanjuti hari ini</p></div><ArrowUpRight size={16} /></div><div className="attention-box yellow"><div className="attention-icon"><Clock3 size={18} /></div><div><strong>2 mitra mendekati tenggat</strong><p>Dalam 7 hari ke depan</p></div><ArrowUpRight size={16} /></div><div className="tip-box"><Sparkles size={17} /><p><strong>Tips hari ini</strong><br />Perbarui progres pekerjaan setiap sore agar laporan selalu akurat.</p></div></div></section>
+  </div>
+}
+
+function StatCard({ icon: Icon, label, value, delta, note, tone }) { return <div className="stat-card"><div className={`stat-icon ${tone}`}><Icon size={19} /></div><div className="stat-copy"><span>{label}</span><strong>{value}</strong><small><b className={tone}>{delta}</b> {note}</small></div><div className="mini-sparkline"><span /><span /><span /><span /><span /><span /></div></div> }
+function PanelHeading({ title, action }) { return <div className="panel-heading"><h2>{title}</h2>{action && <button className="text-button">{action}<ArrowUpRight size={14} /></button>}</div> }
+function QuickAction({ icon: Icon, title, desc, onClick }) { return <button className="quick-action" onClick={onClick}><div className="quick-icon"><Icon size={19} /></div><div><strong>{title}</strong><span>{desc}</span></div><ArrowUpRight size={16} /></button> }
+function ActivityRow({ type, title, desc, time, tone }) { const Icon = type === 'mitra' ? Handshake : type === 'budget' ? Wallet : type === 'staff' ? Users : FileCheck2; return <div className="activity-row"><div className={`activity-icon ${tone}`}><Icon size={17} /></div><div className="activity-copy"><strong>{title}</strong><span>{desc}</span></div><time>{time}</time></div> }
+
+function Administration({ requests, searchTerm, onNew }) {
+  const [selectedType, setSelectedType] = useState('Semua')
+  const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' })
+  const tabOptions = [
+    { label: 'Semua', kind: null },
+    { label: 'Surat keluar', kind: 'Surat Keluar' },
+    { label: 'SK', kind: 'Surat Keputusan' },
+    { label: 'Surat tugas', kind: 'Surat Tugas' },
+  ]
+  const activeTab = tabOptions.find((tab) => tab.label === selectedType)
+  // TODO API FastAPI: Saat backend siap, gunakan parameter ?jenis=${activeTab?.kind ?? 'semua'} pada GET /api/administrasi/requests.
+  // TODO API FastAPI: Tambahkan parameter pencarian, misalnya ?q=${searchTerm}, agar penyaringan dapat dilakukan di server.
+  // TODO API FastAPI: Pengambilan data dapat dipicu ulang setiap kali selectedType atau searchTerm berubah.
+  const scopedRequests = activeTab?.kind ? requests.filter((request) => request.kind === activeTab.kind) : requests
+  const normalizedSearch = searchTerm.trim().toLocaleLowerCase('id-ID')
+  const filteredRequests = normalizedSearch ? scopedRequests.filter((request) => [request.id, request.subject, request.requester].some((field) => field.toLocaleLowerCase('id-ID').includes(normalizedSearch))) : scopedRequests
+  const visibleRequests = [...filteredRequests].sort((first, second) => {
+    if (!sortConfig.key) return 0
+    const firstValue = first[sortConfig.key] ?? ''
+    const secondValue = second[sortConfig.key] ?? ''
+    const comparison = firstValue.toLocaleLowerCase('id-ID').localeCompare(secondValue.toLocaleLowerCase('id-ID'), 'id-ID', { numeric: true })
+    return sortConfig.direction === 'asc' ? comparison : -comparison
+  })
+
+  // TODO API FastAPI: Saat data sudah diurutkan di backend, kirim parameter sort_by dan order pada GET /api/administrasi/requests.
+  const handleSort = (key) => setSortConfig((current) => ({ key, direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc' }))
+
+  return <div className="page-wrap">
+    <PageIntro eyebrow="ADMINISTRASI TERPADU" title="Administrasi surat" description="Kelola pengajuan surat keluar, surat keputusan, dan surat tugas dalam satu tempat." action={<button className="button button-primary" onClick={onNew}><Plus size={18} />Buat pengajuan</button>} />
+    <div className="filter-row"><div className="tabs">{tabOptions.map((tab) => <button key={tab.label} className={`tab ${selectedType === tab.label ? 'active' : ''}`} onClick={() => setSelectedType(tab.label)}>{tab.label} <b>{tab.kind ? requests.filter((request) => request.kind === tab.kind).length : requests.length}</b></button>)}</div><button className="filter-button"><Filter size={16} />Filter</button></div>
+    <div className="panel table-panel"><div className="table-toolbar"><strong>Daftar pengajuan {selectedType !== 'Semua' ? `— ${selectedType}` : ''}</strong><div><button className="icon-button"><Download size={17} /></button><button className="icon-button"><MoreHorizontal size={18} /></button></div></div>{normalizedSearch && <div className="search-result-note">Menampilkan {visibleRequests.length} hasil untuk <strong>“{searchTerm}”</strong></div>}<div className="table-scroll"><table><thead><tr><SortableHeader label="Nomor / ID" sortKey="id" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Perihal" sortKey="subject" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Jenis" sortKey="kind" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Pengaju" sortKey="requester" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Tanggal" sortKey="date" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Status" sortKey="status" sortConfig={sortConfig} onSort={handleSort} /><th /></tr></thead><tbody>{visibleRequests.length > 0 ? visibleRequests.map((item) => <tr key={item.id}><td><strong className="id-text">{item.id}</strong></td><td><strong>{item.subject}</strong></td><td><span className="kind-label">{item.kind}</span></td><td>{item.requester}</td><td>{item.date}</td><td><StatusBadge status={item.status} /></td><td><button className="more-button"><MoreHorizontal size={17} /></button></td></tr>) : <tr><td colSpan="7" className="empty-state">Tidak ada pengajuan yang cocok dengan pencarian ini.</td></tr>}</tbody></table></div></div>
+  </div>
+}
+function SortableHeader({ label, sortKey, sortConfig, onSort }) { const isActive = sortConfig.key === sortKey; const SortIcon = isActive ? (sortConfig.direction === 'asc' ? ArrowUp : ArrowDown) : ArrowUpDown; return <th><button className={`table-sort-button ${isActive ? 'active' : ''}`} onClick={() => onSort(sortKey)}>{label}<SortIcon size={13} /></button></th> }
+function StatusBadge({ status }) { const done = status === 'Disetujui' || status === 'Selesai'; return <span className={`status-badge ${done ? 'success' : 'pending'}`}><i />{status}</span> }
+function PageIntro({ eyebrow, title, description, action }) { return <section className="page-intro"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="subheading">{description}</p></div>{action}</section> }
+
+function PartnerMonitoring() {
+  const [activeTab, setActiveTab] = useState('bertugas')
+  const [showPartnerModal, setShowPartnerModal] = useState(false)
+  const [partnerList, setPartnerList] = useState(allPartners)
+  const activePartners = partnerList.filter((partner) => partner.status === 'Berjalan')
+
+  // TODO API FastAPI: Ganti data awal lokal ini dengan GET /api/mitra untuk menampilkan seluruh mitra dari database.
+  // TODO API FastAPI: Gunakan GET /api/mitra?status=bertugas untuk data pada tab "Sedang bertugas".
+  // TODO API FastAPI: Ganti setPartnerList dengan POST /api/mitra, lalu refresh daftar setelah server mengembalikan data baru.
+  const handleAddPartner = (partner) => {
+    setPartnerList((current) => [...current, partner])
+    setShowPartnerModal(false)
+  }
+
+  return <div className="page-wrap">
+    <PageIntro eyebrow="MONITORING MITRA" title="Monitoring mitra" description="Pantau progres pekerjaan dan kelola seluruh mitra kantor dalam satu tempat." />
+    <div className="partner-tabs"><button className={`partner-tab ${activeTab === 'bertugas' ? 'active' : ''}`} onClick={() => setActiveTab('bertugas')}>Sedang bertugas <b>{activePartners.length}</b></button><button className={`partner-tab ${activeTab === 'kelola' ? 'active' : ''}`} onClick={() => setActiveTab('kelola')}>Kelola mitra <b>{partnerList.length}</b></button></div>
+    {activeTab === 'bertugas' ? <>
+      <div className="partner-summary"><div className="summary-stat"><span>Total mitra aktif</span><strong>{activePartners.length}</strong><small>mitra sedang bertugas</small></div><div className="summary-stat"><span>Rata-rata progres</span><strong>76%</strong><small>+8% minggu ini</small></div><div className="summary-stat"><span>Mendekati tenggat</span><strong className="orange-text">2</strong><small>perlu perhatian</small></div></div>
+      <div className="partner-grid">{activePartners.map((partner) => <PartnerCard key={partner.name} partner={partner} />)}</div>
+    </> : <PartnerManagementTable partners={partnerList} onAdd={() => setShowPartnerModal(true)} />}
+    {showPartnerModal && <PartnerModal onClose={() => setShowPartnerModal(false)} onSubmit={handleAddPartner} />}
+  </div>
+}
+
+function PartnerCard({ partner }) { return <div className="partner-card"><div className="partner-card-head"><div className={`company-logo ${partner.color}`}>{partner.name.split(' ').map((word) => word[0]).join('').slice(0, 2)}</div><button className="more-button"><MoreHorizontal size={18} /></button></div><span className="partner-status"><i />{partner.status}</span><h3>{partner.name}</h3><p>{partner.project}</p><div className="progress-label"><span>Progres pekerjaan</span><strong>{partner.progress}%</strong></div><div className="progress-track"><div style={{ width: `${partner.progress}%` }} className={partner.progress === 100 ? 'complete' : ''} /></div><div className="partner-footer"><span><Users size={14} />{partner.person}</span><span><CalendarDays size={14} />{partner.due}</span></div></div> }
+
+function PartnerManagementTable({ partners, onAdd }) { return <div className="panel table-panel partner-table-panel"><div className="table-toolbar"><strong>Daftar seluruh mitra</strong><button className="button button-primary" onClick={onAdd}><Plus size={16} />Tambah mitra</button></div><div className="table-scroll"><table><thead><tr><th>Nama mitra</th><th>Proyek / pekerjaan</th><th>Penanggung jawab</th><th>Progres</th><th>Status</th><th>Tenggat</th><th /></tr></thead><tbody>{partners.map((partner) => <tr key={partner.name}><td><strong>{partner.name}</strong></td><td>{partner.project}</td><td>{partner.person}</td><td><div className="table-progress"><span>{partner.progress}%</span><div className="progress-track"><div style={{ width: `${partner.progress}%` }} /></div></div></td><td><span className={`partner-status table-status ${partner.status === 'Berjalan' ? '' : 'inactive'}`}><i />{partner.status}</span></td><td>{partner.due}</td><td><button className="more-button"><MoreHorizontal size={17} /></button></td></tr>)}</tbody></table></div></div> }
+
+function PartnerModal({ onClose, onSubmit }) { const [name, setName] = useState(''); const [project, setProject] = useState(''); const [person, setPerson] = useState(''); const [due, setDue] = useState(''); return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal" onMouseDown={(event) => event.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">MITRA BARU</p><h2>Tambah mitra</h2></div><button className="icon-button" onClick={onClose}><X size={19} /></button></div><p className="modal-intro">Masukkan informasi mitra yang akan dipantau pada aplikasi.</p><form onSubmit={(event) => { event.preventDefault(); onSubmit({ name: name || 'Mitra baru', project: project || 'Belum ditentukan', person: person || 'Belum ditentukan', progress: 0, status: 'Belum mulai', due: due || 'Belum ditentukan', color: 'teal' }) }}><label>Nama mitra<input autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder="Contoh: PT Mitra Sejahtera" required /></label><label>Proyek / pekerjaan<input value={project} onChange={(event) => setProject(event.target.value)} placeholder="Contoh: Pengembangan aplikasi" required /></label><label>Penanggung jawab<input value={person} onChange={(event) => setPerson(event.target.value)} placeholder="Nama PIC dari kantor" required /></label><label>Tenggat pekerjaan<input type="date" value={due} onChange={(event) => setDue(event.target.value)} /></label><div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose}>Batal</button><button type="submit" className="button button-primary">Simpan mitra <ArrowUpRight size={16} /></button></div></form></div></div> }
+
+function BudgetMonitoring() { return <div className="page-wrap"><PageIntro eyebrow="KEUANGAN KANTOR" title="Penggunaan anggaran" description="Lihat posisi anggaran dan realisasi kegiatan secara transparan." action={<button className="button button-secondary"><Download size={17} />Unduh laporan</button>} /><div className="budget-hero"><div><p>Total pagu anggaran 2024</p><h2>Rp 1.820.000.000</h2><span><TrendingUp size={15} /> 8,2% lebih tinggi dari periode lalu</span></div><div className="donut"><div><strong>68,4%</strong><small>terpakai</small></div></div></div><div className="content-grid budget-grid"><div className="panel"><PanelHeading title="Realisasi per kategori" action="Detail" /><div className="budget-list"><BudgetLine label="Belanja barang dan jasa" value="Rp 782.400.000" percent={82} color="teal" /><BudgetLine label="Perjalanan dinas" value="Rp 244.800.000" percent={61} color="violet" /><BudgetLine label="Rapat dan koordinasi" value="Rp 156.200.000" percent={48} color="orange" /><BudgetLine label="Lainnya" value="Rp 61.200.000" percent={24} color="blue" /></div></div><div className="panel budget-note"><div className="note-symbol"><ShieldCheck size={21} /></div><h3>Anggaran terkendali</h3><p>Realisasi anggaran masih berada dalam batas aman untuk periode ini.</p><div className="note-stat"><span>Sisa anggaran</span><strong>Rp 575,4 Jt</strong></div></div></div></div> }
+function BudgetLine({ label, value, percent, color }) { return <div className="budget-line"><div><span>{label}</span><strong>{value}</strong></div><div className="progress-track"><div className={color} style={{ width: `${percent}%` }} /></div><small>{percent}%</small></div> }
+
+function StaffActivity() { return <div className="page-wrap"><PageIntro eyebrow="AKTIVITAS PEGAWAI" title="Aktivitas pegawai" description="Pastikan pembagian tugas dan pekerjaan harian tim tetap terpantau." action={<button className="button button-primary"><Plus size={18} />Catat aktivitas</button>} /><div className="content-grid staff-grid"><div className="panel attendance-panel"><PanelHeading title="Ringkasan hari ini" /><div className="attendance-stats"><div><strong>24</strong><span>Hadir</span></div><div><strong>3</strong><span>Dinas luar</span></div><div><strong>2</strong><span>Cuti/izin</span></div></div><div className="attendance-bar"><span style={{ width: '83%' }} /><span style={{ width: '10%' }} /><span style={{ width: '7%' }} /></div><div className="attendance-legend"><span><i className="dot teal-dot" />Hadir 83%</span><span><i className="dot violet-dot" />Dinas luar 10%</span><span><i className="dot gray-dot" />Cuti/izin 7%</span></div></div><div className="panel"><PanelHeading title="Tugas yang berjalan" action="Lihat semua" /><TaskItem name="Rekapitulasi evaluasi mingguan" owner="Dina Permata" progress={92} color="teal" /><TaskItem name="Monitoring progres mitra" owner="Budi Santoso" progress={68} color="violet" /><TaskItem name="Penyusunan laporan realisasi" owner="Siti Aminah" progress={45} color="orange" /></div></div><div className="panel staff-table-panel"><PanelHeading title="Aktivitas terbaru tim" action="Minggu ini ▾" /><div className="staff-rows"><StaffRow initials="DP" name="Dina Permata" role="Analis Kebijakan" activity="Menyelesaikan rekap evaluasi mingguan" time="09:42" tone="violet" /><StaffRow initials="BS" name="Budi Santoso" role="Staf Administrasi" activity="Mengajukan surat keluar baru" time="09:18" tone="orange" /><StaffRow initials="SA" name="Siti Aminah" role="Bendahara" activity="Memperbarui realisasi anggaran" time="08:56" tone="teal" /></div></div></div> }
+function TaskItem({ name, owner, progress, color }) { return <div className="task-item"><div className="task-top"><div><strong>{name}</strong><span>{owner}</span></div><b>{progress}%</b></div><div className="progress-track"><div className={color} style={{ width: `${progress}%` }} /></div></div> }
+function StaffRow({ initials, name, role, activity, time, tone }) { return <div className="staff-row"><div className={`avatar ${tone}`}>{initials}</div><div><strong>{name}</strong><span>{role}</span></div><p>{activity}</p><time>{time}</time></div> }
+
+function RequestModal({ onClose, onSubmit }) { const [kind, setKind] = useState('Surat Keluar'); const [subject, setSubject] = useState(''); const [requester, setRequester] = useState('Andi Ramadhan'); return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal" onMouseDown={(event) => event.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">PENGAJUAN BARU</p><h2>Buat pengajuan administrasi</h2></div><button className="icon-button" onClick={onClose}><X size={19} /></button></div><p className="modal-intro">Isi informasi singkat di bawah. Anda dapat melengkapinya nanti sebelum dikirim.</p><form onSubmit={(event) => { event.preventDefault(); onSubmit({ subject: subject || 'Pengajuan tanpa judul', kind, requester, status: 'Menunggu persetujuan' }) }}><label>Jenis dokumen<div className="select-wrap"><select value={kind} onChange={(event) => setKind(event.target.value)}><option>Surat Keluar</option><option>Surat Keputusan</option><option>Surat Tugas</option></select><ChevronDown size={16} /></div></label><label>Perihal pengajuan<input autoFocus value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Contoh: Undangan rapat koordinasi..." /></label><label>Nama pengaju<input value={requester} onChange={(event) => setRequester(event.target.value)} /></label><div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose}>Batal</button><button type="submit" className="button button-primary">Simpan pengajuan <ArrowUpRight size={16} /></button></div></form></div></div> }
+
+function LoginModal({ onClose, onLogin }) {
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+
+  const submitLogin = (event) => {
+    event.preventDefault()
+    const result = onLogin({ username, password })
+    if (!result.success) setError(result.message)
+  }
+
+  return <div className="modal-backdrop login-backdrop" onMouseDown={onClose}><div className="login-card" onMouseDown={(event) => event.stopPropagation()}><button className="icon-button login-close" onClick={onClose}><X size={19} /></button><div className="login-brand"><div className="brand-mark"><Sparkles size={19} /></div></div><p className="eyebrow login-eyebrow">RUANG MONEV</p><h2>Masuk ke ruang kerja</h2><p className="login-intro">Silakan login untuk mengakses menu pekerjaan dan data kantor.</p><form onSubmit={submitLogin}><label>Username<input autoFocus value={username} onChange={(event) => { setUsername(event.target.value); setError('') }} placeholder="Masukkan username" /></label><label>Password<input type="password" value={password} onChange={(event) => { setPassword(event.target.value); setError('') }} placeholder="Masukkan password" /></label>{error && <div className="login-error"><AlertCircle size={15} />{error}</div>}<button className="button button-primary login-submit" type="submit">Masuk ke aplikasi <ArrowUpRight size={16} /></button></form><div className="demo-credential"><span>Akun demo</span><strong>admin</strong><small>password: monev2024</small></div></div></div>
+}
+
+createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)
