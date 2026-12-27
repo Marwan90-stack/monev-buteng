@@ -88,7 +88,7 @@ button { border: 0; cursor: pointer; }
 .yearly-progress > p { color: #8c9b9c; font-size: 10px; line-height: 1.6; margin: 0 auto 17px; max-width: 220px; }
 .yearly-legend { border-top: 1px solid #eff3f2; padding-top: 13px; display: flex; justify-content: center; gap: 10px; color: #8c999b; font-size: 9px; }
 .yearly-legend span { display: flex; align-items: center; gap: 4px; }.yearly-legend b { color: #546366; }
-.activity-table-panel { padding: 0; }.activity-table-panel .table-toolbar { padding: 16px 20px; }.activity-table-panel .table-toolbar .button { padding: 8px 11px; }
+.activity-table-panel { padding: 0; }.activity-table-panel .table-toolbar { padding: 16px 20px; }.activity-table-panel .table-toolbar .button { padding: 8px 11px; }.activity-table-actions { display: flex; align-items: center; gap: 8px; }.activity-filter select { min-width: 125px; padding: 8px 28px 8px 10px; border: 1px solid var(--line); border-radius: 7px; color: #617174; font-size: 10px; background: #fff; outline: 0; }.activity-filter svg { top: 8px; right: 9px; }
 .activity-status { display: inline-flex; align-items: center; gap: 5px; border-radius: 20px; padding: 5px 8px; font-size: 9px; white-space: nowrap; }
 .activity-status i { width: 5px; height: 5px; border-radius: 50%; }.activity-status.success { color: #349074; background: #e7f6ef; }.activity-status.success i { background: #49af8e; }.activity-status.pending { color: #d7864e; background: #fff4e9; }.activity-status.pending i { background: #e69a60; }.activity-status.upcoming { color: #8161c8; background: #f0ebfb; }.activity-status.upcoming i { background: #9674d2; }
 .date-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
