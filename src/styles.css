@@ -93,6 +93,8 @@ button { border: 0; cursor: pointer; }
 .activity-status i { width: 5px; height: 5px; border-radius: 50%; }.activity-status.success { color: #349074; background: #e7f6ef; }.activity-status.success i { background: #49af8e; }.activity-status.pending { color: #d7864e; background: #fff4e9; }.activity-status.pending i { background: #e69a60; }.activity-status.upcoming { color: #8161c8; background: #f0ebfb; }.activity-status.upcoming i { background: #9674d2; }
 .date-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .row-actions { position: relative; display: inline-flex; }
+.budget-type-card { margin-top: 18px; }
+.row-actions .danger-action:hover { color: #d86565; }
 .status-menu { position: absolute; z-index: 15; right: 0; top: 26px; min-width: 160px; padding: 5px; background: #fff; border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 10px 28px #23443c1c; }
 .status-menu button { display: block; width: 100%; padding: 6px 5px; border-radius: 6px; background: transparent; text-align: left; }
 .status-menu button:hover, .status-menu button.selected { background: #f4f9f7; }
@@ -139,3 +141,4 @@ button { border: 0; cursor: pointer; }
 .dark-mode .theme-toggle { background: #1c3331; color: #f3c86b; }
 .access-notice { width: min(100%, 360px); background: #fff; border-radius: 14px; padding: 27px 25px 23px; text-align: center; box-shadow: 0 25px 70px #173e3740; }.access-notice-icon { width: 48px; height: 48px; margin: 0 auto 14px; border-radius: 50%; display: grid; place-items: center; background: #fff0e6; color: #da7c41; }.access-notice h2 { font-family: 'Plus Jakarta Sans'; font-size: 18px; margin: 0 0 8px; }.access-notice p { color: #849294; font-size: 11px; line-height: 1.6; margin: 0 auto 19px; }.access-notice .button { width: 100%; justify-content: center; }.dark-mode .access-notice { background: #162826; }.dark-mode .access-notice h2 { color: var(--ink); }.dark-mode .access-notice p { color: #9aaead; }
 .quick-action:disabled { cursor: not-allowed; opacity: .48; }.quick-action:disabled:hover strong { color: #405054; }
+.dark-mode .activity-summary-card { background: #162826; border-color: var(--line); }.dark-mode .activity-summary-card span { color: #b6c6c3; }.dark-mode .activity-summary-card strong { color: var(--ink); }.dark-mode .activity-summary-card small { color: #9aaead; }
