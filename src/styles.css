@@ -153,3 +153,16 @@ button { border: 0; cursor: pointer; }
 .dark-mode .activity-summary-card { background: #162826; border-color: var(--line); }.dark-mode .activity-summary-card span { color: #b6c6c3; }.dark-mode .activity-summary-card strong { color: var(--ink); }.dark-mode .activity-summary-card small { color: #9aaead; }
 .dark-mode .ro-budget-total { background: #18332f; border-color: var(--line); }.dark-mode .ro-budget-total span { color: #9cb8b1; }.dark-mode .ro-budget-total strong { color: var(--primary); }.dark-mode .ro-budget-total .button-primary { background: var(--primary); color: #fff; }
 .dark-mode .admin-hero.teal, .dark-mode .admin-hero.violet, .dark-mode .admin-hero.orange, .dark-mode .admin-hero.blue { background: #18332f; border: 1px solid var(--line); }.dark-mode .admin-hero-icon { background: #1f403b; }.dark-mode .admin-hero .button-primary { background: var(--primary); color: #fff; }
+.profile-trigger-wrap { position: relative; }
+.profile-trigger { display: flex; align-items: center; gap: 10px; padding: 0; background: transparent; }
+.profile-trigger:hover .avatar { box-shadow: 0 0 0 4px var(--soft-primary); }
+.profile-popover { position: absolute; right: 0; top: 47px; width: 235px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 15px 40px #22463c18; padding: 15px; z-index: 25; }
+.profile-popover-head { display: flex; align-items: center; gap: 10px; padding-bottom: 13px; border-bottom: 1px solid var(--line); }
+.profile-popover-head strong, .profile-popover-head span { display: block; }
+.profile-popover-head strong { color: var(--ink); font-size: 12px; }
+.profile-popover-head span { color: var(--muted); font-size: 10px; margin-top: 3px; }
+.profile-details { display: grid; gap: 11px; padding-top: 13px; }
+.profile-details small, .profile-details strong { display: block; }
+.profile-details small { color: var(--muted); font-size: 9px; margin-bottom: 3px; }
+.profile-details strong { color: var(--ink); font-size: 11px; }
+.dark-mode .profile-popover { background: #162826; border-color: var(--line); box-shadow: 0 15px 40px #0008; }
