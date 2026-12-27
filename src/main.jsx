@@ -2,8 +2,8 @@ import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   Activity, ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, ChevronDown, ClipboardCheck,
-  Clock3, Download, FileCheck2, FilePlus2, FileText, Handshake, LayoutDashboard, LogOut,
-  Menu, MoreHorizontal, Search, Settings, ShieldCheck, Sparkles, TrendingUp, Users, Wallet,
+  Clock3, Download, FileCheck2, FilePlus2, FileText, Handshake, LayoutDashboard, LogIn, LogOut,
+  Menu, MoreHorizontal, Search, ShieldCheck, Sparkles, TrendingUp, Users, Wallet,
   X, CircleHelp, CheckCircle2, AlertCircle, Plus, Filter, LockKeyhole, CalendarRange, Moon, Sun
 } from 'lucide-react'
 import './styles.css'
@@ -166,7 +166,7 @@ function App() {
         </nav>
         <div className="sidebar-bottom">
           <button className={`nav-item ${activePage === 'help' ? 'active' : ''}`} onClick={() => handleNavigate('help')}><CircleHelp size={18} /><span>Pusat bantuan</span></button>
-          <button className="nav-item"><Settings size={18} /><span>Pengaturan</span></button>
+          <button className="nav-item" onClick={() => { setPendingPage(null); setShowLoginModal(true) }}><LogIn size={18} /><span>Login</span></button>
           <div className="profile-card"><div className="avatar avatar-small">AR</div><div><strong>{isAuthenticated ? 'Andi Ramadhan' : 'Pengunjung'}</strong><small>{isAuthenticated ? 'Administrator' : 'Belum login'}</small></div><MoreHorizontal size={18} /></div>
           {isAuthenticated && <button className="logout-button" onClick={handleLogout}><LogOut size={16} /><span>Keluar dari akun</span></button>}
         </div>
