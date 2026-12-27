@@ -54,3 +54,10 @@ button { border: 0; cursor: pointer; }
 .table-status { margin-top: 0; white-space: nowrap; }
 .partner-status.inactive { color: #9aa5a7; }
 .partner-status.inactive i { background: #bbc5c5; }
+.budget-tabs { display: flex; gap: 5px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.budget-tab { background: transparent; color: #94a1a3; padding: 10px 15px 12px; font-size: 11px; border-bottom: 2px solid transparent; }
+.budget-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+.budget-tab b { margin-left: 4px; font-size: 9px; opacity: .65; }
+.expense-table-panel { padding: 0; }
+.expense-table-panel .table-toolbar { padding: 16px 20px; }
+.expense-table-panel .table-toolbar .button { padding: 8px 11px; }
