@@ -236,7 +236,7 @@ function App() {
 
 function Dashboard({ onNew, onNavigate, isAuthenticated, onRefresh }) {
   return <div className="page-wrap">
-    <section className="welcome-row"><div><p className="eyebrow">RABU, 18 DESEMBER 2024</p><h1>Selamat Datang, Marwan <span>👋</span></h1><p className="subheading">Berikut ringkasan pekerjaan kantor hari ini.</p></div><div className="welcome-actions"><button className="button button-secondary" onClick={onRefresh}><Activity size={17} />Perbarui data</button><button className="button button-primary" onClick={onNew}><Plus size={18} />Buat pengajuan</button></div></section>
+    <section className="welcome-row"><div><p className="eyebrow">RABU, 18 DESEMBER 2024</p><h1>Selamat Datang, Marwan <span>👋</span></h1><p className="subheading">Berikut ringkasan pekerjaan kantor hari ini.</p></div><div className="welcome-actions"><button className="button button-secondary" onClick={onRefresh}><Activity size={17} />Perbarui data</button></div></section>
     <section className="stats-grid">
       <StatCard icon={ClipboardCheck} label="Total pekerjaan aktif" value="28" delta="12%" note="dari bulan lalu" tone="teal" />
       <StatCard icon={Clock3} label="Menunggu tindakan" value="07" delta="3 baru" note="perlu ditinjau" tone="orange" />
