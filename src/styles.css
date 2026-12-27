@@ -61,3 +61,36 @@ button { border: 0; cursor: pointer; }
 .expense-table-panel { padding: 0; }
 .expense-table-panel .table-toolbar { padding: 16px 20px; }
 .expense-table-panel .table-toolbar .button { padding: 8px 11px; }
+.activity-tabs { display: flex; gap: 5px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.activity-tab { background: transparent; color: #94a1a3; padding: 10px 15px 12px; font-size: 11px; border-bottom: 2px solid transparent; }
+.activity-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
+.activity-tab b { margin-left: 4px; font-size: 9px; opacity: .65; }
+.activity-summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 18px; }
+.activity-summary-card { background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 16px; display: grid; gap: 6px; }
+.activity-summary-card .stat-icon { margin-bottom: 4px; }
+.activity-summary-card span { color: #8b999c; font-size: 10px; }
+.activity-summary-card strong { font-family: 'Plus Jakarta Sans'; font-size: 24px; letter-spacing: -.8px; }
+.activity-summary-card small { color: #9da9ab; font-size: 9px; }
+.activity-summary-layout { grid-template-columns: 1.6fr 1fr; }
+.activity-progress-row { display: grid; grid-template-columns: 30px 1fr 38px; gap: 10px; align-items: center; border-top: 1px solid #eff3f2; padding: 14px 0; margin-top: 13px; }
+.activity-progress-icon { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; background: #e5f4ef; color: var(--primary); }
+.activity-progress-row > div:nth-child(2) { min-width: 0; }
+.activity-progress-row strong, .activity-progress-row span { display: block; }
+.activity-progress-row strong { color: #46575a; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-progress-row span { color: #9ba7a9; font-size: 9px; margin: 4px 0 8px; }
+.activity-progress-row > b { color: var(--primary); font-size: 10px; text-align: right; }
+.yearly-progress { text-align: center; }
+.yearly-progress .panel-heading { text-align: left; }
+.yearly-donut { width: 115px; height: 115px; margin: 20px auto 13px; border-radius: 50%; border: 12px solid #dcefe9; border-top-color: var(--primary); border-right-color: #72c5b0; display: grid; place-content: center; transform: rotate(25deg); }
+.yearly-donut strong, .yearly-donut small { display: block; transform: rotate(-25deg); }
+.yearly-donut strong { font-family: 'Plus Jakarta Sans'; font-size: 22px; }
+.yearly-donut small { color: #8fa09f; font-size: 9px; }
+.yearly-progress > p { color: #8c9b9c; font-size: 10px; line-height: 1.6; margin: 0 auto 17px; max-width: 220px; }
+.yearly-legend { border-top: 1px solid #eff3f2; padding-top: 13px; display: flex; justify-content: center; gap: 10px; color: #8c999b; font-size: 9px; }
+.yearly-legend span { display: flex; align-items: center; gap: 4px; }.yearly-legend b { color: #546366; }
+.activity-table-panel { padding: 0; }.activity-table-panel .table-toolbar { padding: 16px 20px; }.activity-table-panel .table-toolbar .button { padding: 8px 11px; }
+.activity-status { display: inline-flex; align-items: center; gap: 5px; border-radius: 20px; padding: 5px 8px; font-size: 9px; white-space: nowrap; }
+.activity-status i { width: 5px; height: 5px; border-radius: 50%; }.activity-status.success { color: #349074; background: #e7f6ef; }.activity-status.success i { background: #49af8e; }.activity-status.pending { color: #d7864e; background: #fff4e9; }.activity-status.pending i { background: #e69a60; }.activity-status.upcoming { color: #8161c8; background: #f0ebfb; }.activity-status.upcoming i { background: #9674d2; }
+.date-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 1050px) { .activity-summary-grid { grid-template-columns: repeat(2, 1fr); } .activity-summary-layout { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { .activity-summary-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; } .activity-summary-card { padding: 12px 10px; } .activity-summary-card strong { font-size: 20px; } .activity-summary-card span { font-size: 9px; } .date-fields { grid-template-columns: 1fr; gap: 13px; } }
