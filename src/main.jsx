@@ -93,6 +93,7 @@ function App() {
   const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('ruang-monev-theme') === 'dark')
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [showLoginModal, setShowLoginModal] = useState(false)
+  const [showAccessNotice, setShowAccessNotice] = useState(false)
   const [pendingPage, setPendingPage] = useState(null)
   const [toast, setToast] = useState('')
   const [requests, setRequests] = useState(initialRequests)
@@ -115,8 +116,7 @@ function App() {
       setSidebarOpen(false)
       return
     }
-    setPendingPage(pageId)
-    setShowLoginModal(true)
+    setShowAccessNotice(true)
     setSidebarOpen(false)
   }
 
@@ -125,7 +125,7 @@ function App() {
   const handleLogin = ({ username, password }) => {
     if (username !== 'admin' || password !== 'monev2024') return { success: false, message: 'Username atau password belum benar.' }
     setIsAuthenticated(true)
-    setActivePage(pendingPage || 'administrasi')
+    setActivePage('dashboard')
     setPendingPage(null)
     setShowLoginModal(false)
     setToast('Login berhasil. Selamat datang kembali!')
@@ -199,6 +199,7 @@ function App() {
 
       {showRequestModal && <RequestModal onClose={() => setShowRequestModal(false)} onSubmit={handleCreateRequest} />}
       {showLoginModal && <LoginModal onClose={() => { setShowLoginModal(false); setPendingPage(null) }} onLogin={handleLogin} />}
+      {showAccessNotice && <AccessNotice onClose={() => setShowAccessNotice(false)} />}
       {toast && <div className="toast"><CheckCircle2 size={18} />{toast}<button onClick={() => setToast('')}><X size={15} /></button></div>}
     </div>
   )
@@ -393,6 +394,8 @@ function StaffRow({ initials, name, role, activity, location, time, tone }) { re
 function StaffActivityModal({ onClose, onSubmit }) { const [employee, setEmployee] = useState('Dina Permata'); const [role, setRole] = useState('Analis Kebijakan'); const [activity, setActivity] = useState(''); const [location, setLocation] = useState('Sedang di Kantor'); const [date, setDate] = useState(''); const [time, setTime] = useState(''); const employeeOptions = [{ name: 'Dina Permata', role: 'Analis Kebijakan', tone: 'violet' }, { name: 'Budi Santoso', role: 'Staf Administrasi', tone: 'orange' }, { name: 'Siti Aminah', role: 'Bendahara', tone: 'teal' }]; const selectedEmployee = employeeOptions.find((option) => option.name === employee); return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal" onMouseDown={(event) => event.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">AKTIVITAS BARU</p><h2>Catat aktivitas</h2></div><button className="icon-button" onClick={onClose}><X size={19} /></button></div><p className="modal-intro">Tambahkan aktivitas pegawai untuk memperbarui pemantauan pekerjaan tim.</p><form onSubmit={(event) => { event.preventDefault(); onSubmit({ initials: selectedEmployee.name.split(' ').map((word) => word[0]).join('').slice(0, 2), name: employee, role, activity: activity || 'Aktivitas baru', location, time: time || 'Sekarang', tone: selectedEmployee.tone }) }}><label>Nama pegawai<div className="select-wrap"><select value={employee} onChange={(event) => { const next = employeeOptions.find((option) => option.name === event.target.value); setEmployee(next.name); setRole(next.role) }}><option>Dina Permata</option><option>Budi Santoso</option><option>Siti Aminah</option></select><ChevronDown size={16} /></div></label><label>Aktivitas yang dilakukan<input autoFocus value={activity} onChange={(event) => setActivity(event.target.value)} placeholder="Contoh: Menyelesaikan rekap laporan..." required /></label><label>Jabatan<input value={role} onChange={(event) => setRole(event.target.value)} /></label><label>Lokasi Pekerjaan<div className="select-wrap"><select value={location} onChange={(event) => setLocation(event.target.value)} required><option>Tugas Luar Kantor</option><option>Sedang di Kantor</option></select><ChevronDown size={16} /></div></label><div className="date-fields"><label>Tanggal<input type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label><label>Waktu<input type="time" value={time} onChange={(event) => setTime(event.target.value)} required /></label></div><div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose}>Batal</button><button type="submit" className="button button-primary">Simpan aktivitas <ArrowUpRight size={16} /></button></div></form></div></div> }
 
 function RequestModal({ onClose, onSubmit }) { const [kind, setKind] = useState('Surat Keluar'); const [subject, setSubject] = useState(''); const [requester, setRequester] = useState('Andi Ramadhan'); return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal" onMouseDown={(event) => event.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">PENGAJUAN BARU</p><h2>Buat pengajuan administrasi</h2></div><button className="icon-button" onClick={onClose}><X size={19} /></button></div><p className="modal-intro">Isi informasi singkat di bawah. Anda dapat melengkapinya nanti sebelum dikirim.</p><form onSubmit={(event) => { event.preventDefault(); onSubmit({ subject: subject || 'Pengajuan tanpa judul', kind, requester, status: 'Menunggu persetujuan' }) }}><label>Jenis dokumen<div className="select-wrap"><select value={kind} onChange={(event) => setKind(event.target.value)}><option>Surat Keluar</option><option>Surat Keputusan</option><option>Surat Tugas</option></select><ChevronDown size={16} /></div></label><label>Perihal pengajuan<input autoFocus value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Contoh: Undangan rapat koordinasi..." /></label><label>Nama pengaju<input value={requester} onChange={(event) => setRequester(event.target.value)} /></label><div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose}>Batal</button><button type="submit" className="button button-primary">Simpan pengajuan <ArrowUpRight size={16} /></button></div></form></div></div> }
+
+function AccessNotice({ onClose }) { return <div className="modal-backdrop access-notice-backdrop" onMouseDown={onClose}><div className="access-notice" onMouseDown={(event) => event.stopPropagation()}><div className="access-notice-icon"><LockKeyhole size={22} /></div><h2>Login diperlukan</h2><p>Menu ini hanya dapat diakses setelah Anda login. Silakan gunakan menu Login pada sidebar untuk masuk ke aplikasi.</p><button className="button button-primary" onClick={onClose}>Mengerti</button></div></div> }
 
 function LoginModal({ onClose, onLogin }) {
   const [username, setUsername] = useState('')
