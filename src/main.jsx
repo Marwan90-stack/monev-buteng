@@ -71,6 +71,16 @@ const adminModules = [
   { id: 'aktivitas', label: 'Kelola aktivitas pegawai', icon: Activity, description: 'Atur kategori aktivitas, lokasi pekerjaan, dan pilihan status.', count: '2 lokasi kerja', tone: 'violet' },
 ]
 
+const helpMenus = [
+  { title: 'Ringkasan', icon: LayoutDashboard, access: 'Semua pengguna', tone: 'teal', function: 'Melihat kondisi umum pekerjaan kantor, pekerjaan yang perlu perhatian, aktivitas terbaru, dan progres anggaran.', add: 'Tidak ada penambahan data langsung. Gunakan tombol aksi cepat atau buka menu terkait.', update: 'Tekan Perbarui data untuk mengambil ringkasan terbaru dari sistem.', remove: 'Tidak ada penghapusan data dari halaman Ringkasan.' },
+  { title: 'Administrasi Surat', icon: FileText, access: 'Pegawai yang sudah login; persetujuan mengikuti peran pengguna.', tone: 'blue', function: 'Mencatat dan memantau Surat Keluar, Surat Keputusan, dan Surat Tugas dalam satu tabel.', add: 'Buka menu Administrasi Surat, pilih Buat pengajuan, isi form, lalu pilih Simpan pengajuan.', update: 'Gunakan tombol ... pada baris surat untuk membuka tindakan perubahan atau proses persetujuan.', remove: 'Gunakan tombol ... pada baris surat lalu pilih hapus jika pengguna memiliki hak akses.' },
+  { title: 'Monitoring Mitra', icon: Handshake, access: 'Pegawai yang sudah login; pengelolaan mengikuti peran pengguna.', tone: 'orange', function: 'Memantau mitra yang sedang bertugas dan mengelola seluruh data mitra kantor.', add: 'Buka tab Kelola mitra, pilih Tambah mitra, isi data, lalu simpan.', update: 'Pilih tombol ... pada baris mitra untuk mengubah data mitra atau progres pekerjaan.', remove: 'Pilih tombol ... pada baris mitra lalu gunakan tindakan hapus jika diizinkan.' },
+  { title: 'Monitoring Kegiatan', icon: CalendarRange, access: 'Pegawai yang sudah login.', tone: 'violet', function: 'Memantau seluruh kegiatan tahunan berdasarkan status Berjalan, Selesai, dan Akan dilaksanakan.', add: 'Buka tab Daftar kegiatan, pilih Tambah kegiatan, lengkapi form, lalu simpan.', update: 'Pilih tombol ... pada baris kegiatan untuk mengubah flag status kegiatan.', remove: 'Pilih tombol ... pada baris kegiatan lalu hapus data bila Anda memiliki izin.' },
+  { title: 'Penggunaan Anggaran', icon: Wallet, access: 'Pegawai yang sudah login; pencatatan realisasi mengikuti peran keuangan.', tone: 'teal', function: 'Melihat ringkasan pagu dan merekam belanja yang sudah digunakan.', add: 'Buka tab Daftar belanja, pilih Rekam belanja baru, isi transaksi, lalu simpan.', update: 'Pilih tombol ... pada baris belanja untuk memperbarui catatan transaksi.', remove: 'Pilih tombol ... pada baris belanja lalu hapus jika transaksi belum dikunci.' },
+  { title: 'Aktivitas Pegawai', icon: Users, access: 'Pegawai yang sudah login.', tone: 'blue', function: 'Mencatat pekerjaan harian pegawai, waktu aktivitas, dan lokasi pekerjaan.', add: 'Pilih Catat aktivitas, isi data pegawai, aktivitas, lokasi, tanggal, dan waktu, lalu simpan.', update: 'Gunakan tindakan pada aktivitas yang dipilih untuk memperbarui catatan.', remove: 'Pilih aktivitas yang ingin dihapus lalu gunakan tindakan hapus sesuai hak akses.' },
+  { title: 'Admin', icon: ShieldCheck, access: 'Administrator atau pengguna dengan hak admin.', tone: 'violet', function: 'Mengatur data dasar yang digunakan oleh seluruh modul aplikasi.', add: 'Pilih tab pengelolaan yang diperlukan, lalu gunakan tombol Tambah data.', update: 'Buka tab terkait dan pilih data yang ingin diubah.', remove: 'Hapus data hanya jika sudah tidak digunakan dan Anda memiliki hak administrator.' },
+]
+
 const formatRupiah = (value) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
 
 function App() {
@@ -98,7 +108,7 @@ function App() {
   }
 
   const handleNavigate = (pageId) => {
-    if (pageId === 'dashboard' || isAuthenticated) {
+    if (pageId === 'dashboard' || pageId === 'help' || isAuthenticated) {
       setActivePage(pageId)
       setSidebarOpen(false)
       return
@@ -128,6 +138,7 @@ function App() {
   }
 
   const pageTitle = navItems.find((item) => item.id === activePage)?.label ?? 'Ringkasan'
+  const currentPageTitle = activePage === 'help' ? 'Pusat Bantuan' : pageTitle
 
   return (
     <div className="app-shell">
@@ -146,7 +157,7 @@ function App() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <button className="nav-item"><CircleHelp size={18} /><span>Pusat bantuan</span></button>
+          <button className={`nav-item ${activePage === 'help' ? 'active' : ''}`} onClick={() => handleNavigate('help')}><CircleHelp size={18} /><span>Pusat bantuan</span></button>
           <button className="nav-item"><Settings size={18} /><span>Pengaturan</span></button>
           <div className="profile-card"><div className="avatar avatar-small">AR</div><div><strong>{isAuthenticated ? 'Andi Ramadhan' : 'Pengunjung'}</strong><small>{isAuthenticated ? 'Administrator' : 'Belum login'}</small></div><MoreHorizontal size={18} /></div>
           {isAuthenticated && <button className="logout-button" onClick={handleLogout}><LogOut size={16} /><span>Keluar dari akun</span></button>}
@@ -156,7 +167,7 @@ function App() {
       <main className="main-content">
         <header className="topbar">
           <button className="icon-button mobile-menu" onClick={() => setSidebarOpen(true)}><Menu size={21} /></button>
-          <div className="breadcrumb"><span>Ruang Monev</span><b>/</b><strong>{pageTitle}</strong></div>
+          <div className="breadcrumb"><span>Ruang Monev</span><b>/</b><strong>{currentPageTitle}</strong></div>
           <div className="topbar-actions">
             <div className="search-box"><Search size={17} /><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Cari nomor, perihal, atau pengaju..." aria-label="Cari nomor, perihal, atau nama pengaju" /></div>
             <div className="notification-wrap">
@@ -174,6 +185,7 @@ function App() {
         {activePage === 'anggaran' && <BudgetMonitoring />}
         {activePage === 'pegawai' && <StaffActivity />}
         {activePage === 'admin' && <AdminPage />}
+        {activePage === 'help' && <HelpPage />}
       </main>
 
       {showRequestModal && <RequestModal onClose={() => setShowRequestModal(false)} onSubmit={handleCreateRequest} />}
@@ -314,6 +326,9 @@ function AdminPage() {
   return <div className="page-wrap"><PageIntro eyebrow="PUSAT ADMINISTRASI" title="Admin" description="Kelola data dasar dan pengaturan yang digunakan oleh seluruh modul aplikasi." /><div className="admin-layout"><aside className="admin-tabs">{adminModules.map((module) => { const Icon = module.icon; return <button key={module.id} className={`admin-tab ${activeTab === module.id ? 'active' : ''}`} onClick={() => setActiveTab(module.id)}><span className={`admin-tab-icon ${module.tone}`}><Icon size={17} /></span><span><strong>{module.label}</strong><small>{module.count}</small></span><ArrowUpRight size={14} /></button> })}</aside><section className="admin-content"><div className={`admin-hero ${selectedModule.tone}`}><div className="admin-hero-icon"><ModuleIcon size={23} /></div><div><p className="eyebrow">MODUL ADMIN</p><h2>{selectedModule.label}</h2><p>{selectedModule.description}</p></div><button className="button button-primary"><Plus size={17} />Tambah data</button></div><div className="admin-summary-grid"><div className="panel admin-summary-card"><span>Total data</span><strong>{selectedModule.count.split(' ')[0]}</strong><small>data aktif pada modul ini</small></div><div className="panel admin-summary-card"><span>Status pengaturan</span><strong className="admin-ready">Aktif</strong><small>siap digunakan oleh tim</small></div><div className="panel admin-summary-card"><span>Pembaruan terakhir</span><strong>Hari ini</strong><small>perlu disinkronkan ke backend</small></div></div><div className="panel admin-checklist"><PanelHeading title="Pengaturan modul" action="Lihat panduan" /><AdminChecklist moduleId={activeTab} /></div></section></div></div>
 }
 function AdminChecklist({ moduleId }) { const checklist = { pegawai: ['Data identitas pegawai', 'Jabatan dan unit kerja', 'Status kepegawaian'], kegiatan: ['Kategori kegiatan rutin', 'Periode pelaksanaan', 'Penanggung jawab kegiatan'], mitra: ['Data identitas mitra', 'Jenis proyek kerja sama', 'Tanggal mulai dan tenggat'], surat: ['Jenis dokumen surat', 'Nomor dan format surat', 'Alur persetujuan'], anggaran: ['Tahun dan pagu anggaran', 'Kategori belanja', 'Batas realisasi'], aktivitas: ['Kategori aktivitas', 'Lokasi pekerjaan', 'Status aktivitas'] }[moduleId] || []; return <div className="admin-checklist-list">{checklist.map((item) => <div key={item}><CheckCircle2 size={16} /><span>{item}</span><ArrowUpRight size={14} /></div>)}</div> }
+
+function HelpPage() { return <div className="page-wrap"><PageIntro eyebrow="PANDUAN APLIKASI" title="Pusat bantuan" description="Pelajari fungsi setiap menu dan cara mengelola data dengan langkah yang sederhana." /><div className="help-intro"><div className="help-intro-icon"><CircleHelp size={21} /></div><div><strong>Butuh bantuan saat menggunakan aplikasi?</strong><p>Gunakan panduan di bawah ini. Setiap menu menjelaskan siapa yang dapat mengakses serta cara menambah, memperbarui, dan menghapus data.</p></div></div><div className="help-grid">{helpMenus.map((menu) => { const Icon = menu.icon; return <article className="panel help-card" key={menu.title}><div className="help-card-head"><div className={`help-icon ${menu.tone}`}><Icon size={18} /></div><div><h2>{menu.title}</h2><span className="access-badge"><ShieldCheck size={12} />{menu.access}</span></div></div><p className="help-function"><strong>Fungsi menu</strong>{menu.function}</p><div className="help-actions"><HelpAction title="Cara menambah" text={menu.add} icon={Plus} /><HelpAction title="Cara memperbarui" text={menu.update} icon={ArrowUpRight} /><HelpAction title="Cara menghapus" text={menu.remove} icon={X} /></div></article> })}</div></div> }
+function HelpAction({ title, text, icon: Icon }) { return <div className="help-action"><div className="help-action-icon"><Icon size={14} /></div><div><strong>{title}</strong><p>{text}</p></div></div> }
 
 function BudgetMonitoring() {
   const [activeTab, setActiveTab] = useState('ringkasan')
