@@ -4,7 +4,7 @@ import {
   Activity, ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, ChevronDown, ClipboardCheck,
   Clock3, Download, FileCheck2, FilePlus2, FileText, Handshake, LayoutDashboard, LogOut,
   Menu, MoreHorizontal, Search, Settings, ShieldCheck, Sparkles, TrendingUp, Users, Wallet,
-  X, CircleHelp, CheckCircle2, AlertCircle, Plus, Filter, LockKeyhole, CalendarRange
+  X, CircleHelp, CheckCircle2, AlertCircle, Plus, Filter, LockKeyhole, CalendarRange, Moon, Sun
 } from 'lucide-react'
 import './styles.css'
 
@@ -89,6 +89,7 @@ function App() {
   const [showRequestModal, setShowRequestModal] = useState(false)
   const [showNotifications, setShowNotifications] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
+  const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('ruang-monev-theme') === 'dark')
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [showLoginModal, setShowLoginModal] = useState(false)
   const [pendingPage, setPendingPage] = useState(null)
@@ -137,11 +138,17 @@ function App() {
     setToast('Anda sudah keluar dari akun.')
   }
 
+  const toggleTheme = () => {
+    const nextThemeIsDark = !isDarkMode
+    setIsDarkMode(nextThemeIsDark)
+    localStorage.setItem('ruang-monev-theme', nextThemeIsDark ? 'dark' : 'light')
+  }
+
   const pageTitle = navItems.find((item) => item.id === activePage)?.label ?? 'Ringkasan'
   const currentPageTitle = activePage === 'help' ? 'Pusat Bantuan' : pageTitle
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${isDarkMode ? 'dark-mode' : ''}`}>
       <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
         <div className="brand">
           <div className="brand-mark"><Sparkles size={19} /></div>
@@ -170,6 +177,7 @@ function App() {
           <div className="breadcrumb"><span>Ruang Monev</span><b>/</b><strong>{currentPageTitle}</strong></div>
           <div className="topbar-actions">
             <div className="search-box"><Search size={17} /><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Cari nomor, perihal, atau pengaju..." aria-label="Cari nomor, perihal, atau nama pengaju" /></div>
+            <button className="icon-button theme-toggle" onClick={toggleTheme} title={isDarkMode ? 'Gunakan mode terang' : 'Gunakan mode gelap'} aria-label={isDarkMode ? 'Gunakan mode terang' : 'Gunakan mode gelap'}>{isDarkMode ? <Sun size={19} /> : <Moon size={19} />}</button>
             <div className="notification-wrap">
               <button className="icon-button notification-button" onClick={() => setShowNotifications(!showNotifications)}><Bell size={19} /><i /></button>
               {showNotifications && <div className="notification-popover"><strong>Notifikasi</strong><p>3 pengajuan membutuhkan persetujuan Anda.</p><button onClick={() => setShowNotifications(false)}>Tandai sudah dibaca</button></div>}

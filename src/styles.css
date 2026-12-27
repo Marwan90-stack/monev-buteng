@@ -117,3 +117,23 @@ button { border: 0; cursor: pointer; }
 @media (max-width: 720px) { .staff-row { grid-template-columns: 34px 1fr 40px; }.staff-row p { grid-column: 2 / 4; }.staff-row .location-label { grid-column: 2; grid-row: 3; margin-top: -4px; }.staff-row time { grid-column: 3; grid-row: 1; } }
 @media (max-width: 1050px) { .activity-summary-grid { grid-template-columns: repeat(2, 1fr); } .activity-summary-layout { grid-template-columns: 1fr; } }
 @media (max-width: 720px) { .activity-summary-grid { grid-template-columns: repeat(2, 1fr); gap: 9px; } .activity-summary-card { padding: 12px 10px; } .activity-summary-card strong { font-size: 20px; } .activity-summary-card span { font-size: 9px; } .date-fields { grid-template-columns: 1fr; gap: 13px; } }
+ .theme-toggle { color: #697a7d; background: #f4f8f7; border-radius: 8px; }
+.theme-toggle:hover { color: var(--primary); background: var(--soft-primary); }
+.dark-mode { --ink: #e8f0ee; --muted: #9aaead; --line: #2b4643; --primary: #72d0b7; --soft-primary: #214d45; background: #0f1b1a; color: var(--ink); }
+.dark-mode .sidebar, .dark-mode .topbar, .dark-mode .panel, .dark-mode .stat-card, .dark-mode .summary-stat, .dark-mode .partner-card, .dark-mode .table-panel, .dark-mode .login-card, .dark-mode .modal, .dark-mode .admin-tabs { background: #162826; border-color: var(--line); }
+.dark-mode .main-content, .dark-mode .page-wrap { background: #0f1b1a; }
+.dark-mode .brand strong, .dark-mode .welcome-row h1, .dark-mode .page-intro h1, .dark-mode .panel-heading h2, .dark-mode .stat-copy strong, .dark-mode .partner-card h3, .dark-mode .admin-hero h2, .dark-mode .admin-summary-card strong, .dark-mode .help-card-head h2, .dark-mode .login-card h2, .dark-mode .modal-head h2, .dark-mode .table-toolbar strong, .dark-mode td strong { color: var(--ink); }
+.dark-mode .brand small, .dark-mode .breadcrumb, .dark-mode .subheading, .dark-mode .stat-copy > span, .dark-mode .stat-copy small, .dark-mode .panel-intro, .dark-mode .activity-copy span, .dark-mode th, .dark-mode td, .dark-mode .partner-card > p, .dark-mode .partner-footer, .dark-mode .summary-stat span, .dark-mode .summary-stat small, .dark-mode .admin-hero p:not(.eyebrow), .dark-mode .help-function, .dark-mode .help-action p, .dark-mode .login-intro, .dark-mode .modal-intro { color: #9aaead; }
+.dark-mode .search-box, .dark-mode .filter-button, .dark-mode .button-secondary, .dark-mode .kind-label, .dark-mode .help-action-icon, .dark-mode .access-badge { background: #1c3331; border-color: var(--line); color: #b6c6c3; }
+.dark-mode .search-box input, .dark-mode .modal input, .dark-mode .modal select, .dark-mode .login-card input { background: #122321; color: var(--ink); border-color: var(--line); }
+.dark-mode .table-toolbar, .dark-mode th { background: #132321; }
+.dark-mode .quick-action, .dark-mode .nav-item { color: #a6b8b5; }
+.dark-mode .nav-item:hover, .dark-mode .admin-tab:hover { background: #1c3a35; color: var(--primary); }
+.dark-mode .nav-item.active, .dark-mode .admin-tab.active { background: #214d45; color: var(--primary); }
+.dark-mode .profile-card, .dark-mode .staff-row, .dark-mode .activity-row, .dark-mode .task-item, .dark-mode .partner-footer, .dark-mode .note-stat, .dark-mode .help-function { border-color: var(--line); }
+.dark-mode .modal-backdrop { background: #061312b8; }
+.dark-mode .status-menu, .dark-mode .notification-popover { background: #162826; border-color: var(--line); color: var(--ink); }
+.dark-mode .status-menu button:hover, .dark-mode .status-menu button.selected { background: #1f403b; }
+.dark-mode .tip-box, .dark-mode .budget-note, .dark-mode .help-intro { background: #18332f; border-color: #2c5149; }
+.dark-mode .help-intro p, .dark-mode .budget-note > p { color: #9cb8b1; }
+.dark-mode .theme-toggle { background: #1c3331; color: #f3c86b; }
