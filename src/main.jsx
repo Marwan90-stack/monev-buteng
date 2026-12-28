@@ -235,7 +235,7 @@ function App() {
           <div><strong>ruang<span>monev</span></strong><small>Monev Kegiatan BPS Buton Tengah</small></div>
           <button className="icon-button mobile-close" onClick={() => setSidebarOpen(false)}><X size={19} /></button>
         </div>
-        <div className="workspace-label">WORKSPACE KANTOR BPS BUTENG</div>
+        <div className="workspace-label">WORKSPACE BPS BUTENG</div>
         <nav className="main-nav">
           {navItems.map(({ id, label, icon: Icon, badge }) => {
             const dynamicBadge = id === 'kegiatan' ? activities.length : id === 'administrasi' ? requests.length : badge
