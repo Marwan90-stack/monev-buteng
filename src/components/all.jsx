@@ -166,7 +166,7 @@ export function PartnerMonitoring({ activities }) {
   }
 
   return <div className="page-wrap">
-    <PageIntro eyebrow="MONITORING PETUGAS" title="Monitoring Petugas" description="Pantau progres pekerjaan dan kelola seluruh petugas lapangan dalam satu tempat." />
+    <PageIntro eyebrow="MONITORING PETUGAS" title="Monitoring Petugas" description="Pantau progres pekerjaan dan kelola seluruh petugas lapangan dalam satu tempat. Tambah petugas hanya bisa dilakukan jika kegiatannya sudah ditambahkan di daftar kegiatan." />
     <div className="partner-tabs"><button className={`partner-tab ${activeTab === 'bertugas' ? 'active' : ''}`} onClick={() => setActiveTab('bertugas')}>Sedang bertugas <b>{activePartners.length}</b></button><button className={`partner-tab ${activeTab === 'kelola' ? 'active' : ''}`} onClick={() => setActiveTab('kelola')}>Kelola Petugas <b>{partnerList.length}</b></button></div>
     {activeTab === 'bertugas' ? <>
       <div className="partner-summary"><div className="summary-stat"><span>Total petugas aktif</span><strong>{activePartners.length}</strong><small>petugas sedang bertugas</small></div><div className="summary-stat"><span>Rata-rata progres</span><strong>76%</strong><small>+8% minggu ini</small></div><div className="summary-stat"><span>Mendekati tenggat</span><strong className="orange-text">2</strong><small>perlu perhatian</small></div></div>
