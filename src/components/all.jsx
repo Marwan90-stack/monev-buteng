@@ -74,7 +74,17 @@ export function Dashboard({ activities, onNew, onNavigate, isAuthenticated, onRe
       <StatCard icon={Wallet} label="Realisasi anggaran" value="68,4%" delta="Rp 1,24 M" note="dari total pagu" tone="blue" />
     </section>
     <section className="content-grid dashboard-grid">
-      <div className="panel progress-panel"><PanelHeading title="Progres pekerjaan kantor" action="Lihat laporan" /><div className="chart-summary"><div><strong>84%</strong><span>rata-rata progres</span></div><div className="legend"><span><i className="dot teal-dot" />Selesai 18</span><span><i className="dot orange-dot" />Berjalan 7</span><span><i className="dot gray-dot" />Belum mulai 3</span></div></div><div className="bar-chart">{[58, 72, 65, 84, 76, 90, 84, 96, 82, 88, 76, 84].map((height, index) => <div className="bar-col" key={index}><div className={`bar ${index === 7 ? 'highlight' : ''}`} style={{ height: `${height}%` }} /><small>{['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][index]}</small></div>)}</div></div>
+      <div className="panel progress-panel"><PanelHeading title="Progres pekerjaan kantor" action="Lihat laporan" /><div className="chart-summary"><div><strong>84%</strong><span>rata-rata progres</span></div><div className="legend"><span><i className="dot teal-dot" />Selesai 18</span><span><i className="dot orange-dot" />Berjalan 7</span><span><i className="dot gray-dot" />Belum mulai 3</span></div></div><div className="bar-chart">
+        {[58, 72, 65, 84, 76, 90, 84, 96, 82, 88, 76, 84].map((height, index) => {
+          const month = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][index]
+          return <div className="bar-col" key={month} tabIndex={0} role="img" aria-label={`${month} ${height}%`}>
+            <div className={`bar ${index === 7 ? 'highlight' : ''}`} style={{ height: `${height}%` }}>
+              <span className="progress-tooltip" aria-hidden="true">{month} · {height}%</span>
+            </div>
+            <small>{month}</small>
+          </div>
+        })}
+      </div></div>
       <div className="panel quick-panel"><PanelHeading title="Aksi cepat" /><p className="panel-intro">Selesaikan pekerjaan rutin lebih cepat.</p><QuickAction icon={FilePlus2} title="Ajukan nomor surat" desc="Surat keluar, SK, atau ST" onClick={onNew} disabled={!isAuthenticated} /><QuickAction icon={Users} title="Catat aktivitas pegawai" desc="Tambah kegiatan hari ini" onClick={() => onNavigate('pegawai')} disabled={!isAuthenticated} /><QuickAction icon={Wallet} title="Input realisasi anggaran" desc="Catat penggunaan terbaru" onClick={() => onNavigate('anggaran')} disabled={!isAuthenticated} /></div>
     </section>
     <section className="content-grid bottom-grid"><div className="panel activity-panel"><PanelHeading title="Aktivitas terbaru" action="Lihat semua" />{activities.map((item, index) => <ActivityRow key={index} {...item} />)}</div><div className="panel attention-panel"><PanelHeading title="Perlu perhatian" /><div className="attention-box red"><div className="attention-icon"><AlertCircle size={18} /></div><div><strong>3 pengajuan menunggu persetujuan</strong><p>Periksa dan tindak lanjuti hari ini</p></div><ArrowUpRight size={16} /></div><div className="attention-box yellow"><div className="attention-icon"><Clock3 size={18} /></div><div><strong>2 mitra mendekati tenggat</strong><p>Dalam 7 hari ke depan</p></div><ArrowUpRight size={16} /></div><div className="tip-box"><Sparkles size={17} /><p><strong>Tips hari ini</strong><br />Perbarui progres pekerjaan setiap sore agar laporan selalu akurat.</p></div></div></section>

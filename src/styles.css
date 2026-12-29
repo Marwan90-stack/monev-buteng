@@ -16,6 +16,28 @@ button { border: 0; cursor: pointer; }
 .main-content { display: flex; flex-direction: column; min-height: 100vh; }
 .main-content > .page-wrap { width: 100%; margin-block: 0; }
 .app-footer { margin-top: auto; padding: 16px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font-size: 11px; }
+.progress-panel .bar { position: relative; }
+.progress-panel .bar-col:is(:hover, :focus-visible) .bar { background: var(--primary); }
+.progress-tooltip {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  pointer-events: none;
+  background: var(--ink);
+  color: white;
+  padding: 5px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.bar-col:is(:hover, :focus-visible) .progress-tooltip { display: block; }
+.bar-col:first-child .progress-tooltip { transform: translateX(-20%); }
+.bar-col:last-child .progress-tooltip { transform: translateX(-80%); }
+.dark-mode .progress-tooltip { color: #132321; }
 .empty-state { text-align: center; color: #9aa7a9; padding: 32px 20px; }
 .search-result-note { padding: 10px 20px; background: #f6fbf9; border-bottom: 1px solid var(--line); color: #80918f; font-size: 10px; }
 .search-result-note strong { color: var(--primary); }
