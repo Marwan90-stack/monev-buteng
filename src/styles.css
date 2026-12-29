@@ -183,8 +183,8 @@ button { border: 0; cursor: pointer; }
 .spj-followup article > div { flex: 1 1 230px; overflow-wrap: anywhere; }
 .spj-followup p { color: var(--muted); margin: 4px 0 0; }
 .spj-panel th, .spj-panel td { padding: 14px 11px; white-space: nowrap; }
-.spj-panel td:is(:nth-child(2), :nth-child(3), :nth-child(4), :nth-child(5)) { white-space: normal; overflow-wrap: anywhere; min-width: 85px; }
-.spj-panel td:nth-child(5) { min-width: 145px; }
+.spj-panel td:is(:nth-child(2), :nth-child(4), :nth-child(5), :nth-child(6)) { white-space: normal; overflow-wrap: anywhere; min-width: 85px; }
+.spj-panel td:nth-child(6) { min-width: 145px; }
 .spj-modal .date-fields > label { min-width: 0; }
 .dark-mode .spj-tabs select, .dark-mode .spj-panel select { background: #122321; }
 .dark-mode .spj-modal label { color: var(--ink); }

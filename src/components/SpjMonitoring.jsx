@@ -6,11 +6,12 @@ import { PageIntro } from './PageIntro.jsx'
 const teams = ['Subbagian Umum', 'Fungsi Statistik Sosial', 'Fungsi Statistik Produksi',
   'Fungsi Statistik Distribusi', 'Fungsi Neraca Wilayah', 'Fungsi IPDS']
 const statuses = ['Belum Mulai', 'Berjalan', 'Selesai']
+const categories = ['KAK', 'Surat Tugas', 'Honor', 'SPK', 'Perjadin', 'Lainnya']
 const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' })
 const displayDate = value => dateFormat.format(new Date(value + 'T00:00:00'))
 const yearOf = date => date.split('-')[0]
 const columns = [
-  ['id', 'ID'], ['kro', 'KRO kegiatan'], ['account', 'Akun'], ['team', 'Tim'],
+  ['id', 'ID'], ['kro', 'KRO kegiatan'], ['category', 'Kategori'], ['account', 'Akun'], ['team', 'Tim'],
   ['description', 'Deskripsi kegiatan'], ['date', 'Tanggal SPJ'], ['deadline', 'Tenggat'],
   ['url', 'Link lokasi'], ['status', 'Flag Status'],
 ]
@@ -116,7 +117,9 @@ export function SpjMonitoring({ rows, setRows }) {
           <tbody>
             {visibleRows.map(row => <tr key={row.id}>
               <td><strong className="id-text">{row.id}</strong></td>
-              <td>{row.kro}</td><td>{row.account}</td><td>{row.team}</td>
+              <td>{row.kro}</td>
+              <td><span className="kind-label">{row.category || '—'}</span></td>
+              <td>{row.account}</td><td>{row.team}</td>
               <td><strong>{row.description}</strong></td>
               <td>{displayDate(row.date)}</td><td>{displayDate(row.deadline)}</td>
               <td><a className="evidence-link" href={row.url} target="_blank" rel="noopener noreferrer">Buka link <ExternalLink size={11} /></a></td>
@@ -131,7 +134,7 @@ export function SpjMonitoring({ rows, setRows }) {
                   onClick={() => remove(row)}><Trash2 size={16} /></button>
               </div></td>
             </tr>)}
-            {!annualRows.length && <tr><td colSpan={10} className="empty-state">
+            {!annualRows.length && <tr><td colSpan={columns.length + 1} className="empty-state">
               Belum ada SPJ untuk tahun {year}. Pilih Tambah SPJ untuk mencatat kegiatan.
             </td></tr>}
           </tbody>
@@ -162,6 +165,10 @@ export function SpjMonitoring({ rows, setRows }) {
             <label>ID<input readOnly value={draft.id} /></label>
             <label>KRO kegiatan<input autoFocus name="kro" defaultValue={draft.kro} required pattern=".*\S.*" /></label>
           </div>
+          <label>Kategori<select name="category" required defaultValue={draft.category ?? ''}>
+            <option value="">Pilih kategori</option>
+            {categories.map(category => <option key={category} value={category}>{category}</option>)}
+          </select></label>
           <label>Akun<input name="account" defaultValue={draft.account} required pattern=".*\S.*" placeholder="Masukkan kode akun" /></label>
           <label>Tim<select name="team" required defaultValue={draft.team ?? ''}>
             <option value="">Pilih tim</option>
