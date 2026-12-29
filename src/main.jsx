@@ -235,7 +235,7 @@ function App() {
     <div className={`app-shell ${isDarkMode ? 'dark-mode' : ''}`}>
       <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
         <div className="brand">
-          <div className="brand-mark"><Sparkles size={19} /></div>
+          <img className="brand-mark" src="/ruang-monev.svg" alt="" />
           <div><strong>ruang<span>monev</span></strong><small>BPS Kabupaten Buton Tengah</small></div>
           <button className="icon-button mobile-close" onClick={() => setSidebarOpen(false)}><X size={19} /></button>
         </div>

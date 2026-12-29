@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Ruang Monev</title>
+  <linearGradient id="teal" x2="0.85" y2="1">
+    <stop stop-color="#0b9382"/>
+    <stop offset="1" stop-color="#07483f"/>
+  </linearGradient>
+  <circle cx="32" cy="32" r="32" fill="url(#teal)"/>
+  <g transform="translate(32 32) scale(.85) translate(-31 -31)">
+  <path d="M15 47V36M31 47V29M47 47V20" stroke="#63e4be" stroke-width="9" stroke-linecap="round"/>
+  <path d="m13 21 13 12 24-21" fill="none" stroke="#075e53" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" opacity=".6"/>
+  <path d="m13 20 13 12 24-21" fill="none" stroke="white" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+  </g>
+</svg>
