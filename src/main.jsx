@@ -40,6 +40,7 @@ import { ExpenseTable } from './components/ExpenseTable.jsx'
 import { ExpenseModal } from './components/ExpenseModal.jsx'
 import { BudgetLine } from './components/BudgetLine.jsx'
 import { StaffActivity } from './components/StaffActivity.jsx'
+import { SpjMonitoring } from './components/SpjMonitoring.jsx'
 import { TaskItem } from './components/TaskItem.jsx'
 import { StaffRow } from './components/StaffRow.jsx'
 import { StaffActivityModal } from './components/StaffActivityModal.jsx'
@@ -49,11 +50,12 @@ import { LoginModal } from './components/LoginModal.jsx'
 
 const navItems = [
   { id: 'dashboard', label: 'Ringkasan', icon: LayoutDashboard },
+  { id: 'pegawai', label: 'Aktivitas Pegawai', icon: Users },
   { id: 'administrasi', label: 'Administrasi Surat', icon: FileText, badge: '3' },
   { id: 'kegiatan', label: 'Monitoring Kegiatan', icon: CalendarRange },
   { id: 'mitra', label: 'Monitoring Petugas', icon: Handshake },
   { id: 'anggaran', label: 'Penggunaan Anggaran', icon: Wallet },
-  { id: 'pegawai', label: 'Aktivitas Pegawai', icon: Users },
+  { id: 'spj', label: 'Monitoring SPJ', icon: FileCheck2 },
   { id: 'admin', label: 'Admin', icon: ShieldCheck },
 ]
 
@@ -141,6 +143,8 @@ const helpMenus = [
 
 function App() {
   const [activePage, setActivePage] = useState('dashboard')
+  // TODO FastAPI: Muat data SPJ melalui GET /api/spj setelah login.
+  const [spjRows, setSpjRows] = useState([])
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [showRequestModal, setShowRequestModal] = useState(false)
   const [editingRequest, setEditingRequest] = useState(null)
@@ -232,7 +236,7 @@ function App() {
       <aside className={`sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
         <div className="brand">
           <div className="brand-mark"><Sparkles size={19} /></div>
-          <div><strong>ruang<span>monev</span></strong><small>Monev Kegiatan BPS Buton Tengah</small></div>
+          <div><strong>ruang<span>monev</span></strong><small>BPS Kabupaten Buton Tengah</small></div>
           <button className="icon-button mobile-close" onClick={() => setSidebarOpen(false)}><X size={19} /></button>
         </div>
         <div className="workspace-label">WORKSPACE BPS BUTENG</div>
@@ -273,8 +277,10 @@ function App() {
         {activePage === 'kegiatan' && <ActivityMonitoring activities={activities} onActivitiesChange={setActivities} />}
         {activePage === 'anggaran' && <BudgetMonitoring />}
         {activePage === 'pegawai' && <StaffActivity />}
+        {activePage === 'spj' && <SpjMonitoring rows={spjRows} setRows={setSpjRows} />}
         {activePage === 'admin' && <AdminPage onNavigate={handleNavigate} />}
         {activePage === 'help' && <HelpPage />}
+        <footer className="app-footer">Dikembangkan oleh Marwan dengan ☕️ | Copyright © {new Date().getFullYear()}</footer>
       </main>
 
       {showRequestModal && <RequestModal key={editingRequest?.id ?? 'new'} request={editingRequest} onClose={() => { setShowRequestModal(false); setEditingRequest(null) }} onSubmit={handleCreateRequest} />}

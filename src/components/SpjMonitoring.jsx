@@ -1,0 +1,228 @@
+import { useState } from 'react'
+import { Activity, CheckCircle2, Clock3, Download, Edit3, ExternalLink, FileText, Plus, Trash2, X } from 'lucide-react'
+import { downloadExcel, SortableHeader } from './all.jsx'
+import { PageIntro } from './PageIntro.jsx'
+
+const teams = ['Subbagian Umum', 'Fungsi Statistik Sosial', 'Fungsi Statistik Produksi',
+  'Fungsi Statistik Distribusi', 'Fungsi Neraca Wilayah', 'Fungsi IPDS']
+const statuses = ['Belum Mulai', 'Berjalan', 'Selesai']
+const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' })
+const displayDate = value => dateFormat.format(new Date(value + 'T00:00:00'))
+const yearOf = date => date.split('-')[0]
+const columns = [
+  ['id', 'ID'], ['kro', 'KRO kegiatan'], ['account', 'Akun'], ['team', 'Tim'],
+  ['description', 'Deskripsi kegiatan'], ['date', 'Tanggal SPJ'], ['deadline', 'Tenggat'],
+  ['url', 'Link lokasi'], ['status', 'Flag Status'],
+]
+const collator = new Intl.Collator('id-ID', { numeric: true, sensitivity: 'base' })
+const pageSize = 5
+
+export function SpjMonitoring({ rows, setRows }) {
+  const [tab, setTab] = useState('summary')
+  const currentYear = new Date().getFullYear()
+  const [year, setYear] = useState(String(currentYear))
+  const [draft, setDraft] = useState(null)
+  const [sort, setSort] = useState({ key: 'date', direction: 'desc' })
+  const [page, setPage] = useState(1)
+  const years = new Set([String(currentYear), year, ...rows.map(row => yearOf(row.date))])
+  const annualRows = rows.filter(row => yearOf(row.date) === year)
+    .sort((a, b) => {
+      const order = collator.compare(a[sort.key], b[sort.key])
+      return sort.direction === 'asc' ? order : -order
+    })
+  const pageCount = Math.max(1, Math.ceil(annualRows.length / pageSize))
+  const currentPage = Math.min(page, pageCount)
+  const offset = (currentPage - 1) * pageSize
+  const visibleRows = annualRows.slice(offset, offset + pageSize)
+
+  function handleSort(key) {
+    setSort(previous => ({
+      key, direction: previous.key === key && previous.direction === 'asc' ? 'desc' : 'asc',
+    }))
+    setPage(1)
+  }
+
+  function handleDownload() {
+    downloadExcel(
+      `daftar-spj-${year}.xlsx`,
+      columns.map(([, label]) => label),
+      annualRows.map(row => columns.map(([key]) => row[key])),
+    )
+  }
+  function startAdding() {
+    const highest = rows.reduce((max, row) => Math.max(max, Number(/^SPJ-(\d+)$/.exec(row.id)?.[1] ?? 0)), 0)
+    setDraft({ id: 'SPJ-' + String(highest + 1).padStart(4, '0'), status: statuses[0] })
+  }
+
+  const editing = draft && rows.some(row => row.id === draft.id)
+
+  function save(event) {
+    event.preventDefault()
+    const data = Object.fromEntries(new FormData(event.currentTarget))
+    if (editing) {
+      // TODO FastAPI: Kirim PUT /api/spj/{id} dan gunakan data hasil pembaruan.
+      setRows(previous => previous.map(row => row.id === draft.id ? { ...row, ...data } : row))
+    } else {
+      // TODO FastAPI: Kirim data ke POST /api/spj dan gunakan ID dari respons server.
+      setRows(previous => [{ ...data, id: draft.id }, ...previous])
+    }
+    setYear(yearOf(data.date))
+    if (!editing || yearOf(data.date) !== year) setPage(1)
+    setDraft(null)
+  }
+
+  function remove(row) {
+    if (!window.confirm(`Hapus ${row.id} — ${row.description}?`)) return
+    // TODO FastAPI: Hapus melalui DELETE /api/spj/{id} sebelum memperbarui daftar.
+    setRows(previous => previous.filter(item => item.id !== row.id))
+    if (visibleRows.length === 1 && currentPage > 1) setPage(currentPage - 1)
+  }
+
+  function changeStatus(id, status) {
+    // TODO FastAPI: Simpan status melalui PATCH /api/spj/{id}/status sebelum memperbarui tabel.
+    setRows(previous => previous.map(row => row.id === id ? { ...row, status } : row))
+  }
+
+  return <div className="page-wrap">
+    <PageIntro eyebrow="MONITORING TAHUNAN" title="Monitoring SPJ"
+      description="Pantau dokumen pertanggungjawaban, tenggat, dan status setiap kegiatan." />
+    <div className="activity-tabs spj-tabs">
+      <button className={tab === 'summary' ? 'activity-tab active' : 'activity-tab'}
+        aria-pressed={tab === 'summary'} onClick={() => setTab('summary')}>Ringkasan</button>
+      <button className={tab === 'list' ? 'activity-tab active' : 'activity-tab'}
+        aria-pressed={tab === 'list'} onClick={() => setTab('list')}>Daftar SPJ <b>{annualRows.length}</b></button>
+      <label>Tahun SPJ <select value={year} onChange={event => { setYear(event.target.value); setPage(1) }}>
+        {[...years].sort().reverse().map(value => <option key={value}>{value}</option>)}
+      </select></label>
+    </div>
+    {tab === 'summary' ? <SpjSummary rows={annualRows} openList={() => setTab('list')} /> :
+    <section className="panel table-panel spj-panel">
+      <div className="table-toolbar">
+        <strong>Daftar SPJ seluruh kegiatan ({annualRows.length})</strong>
+        <div className="spj-actions">
+          <button className="button button-secondary" disabled={!annualRows.length} onClick={handleDownload}>
+            <Download size={15} />Download Excel
+          </button>
+          <button className="button button-primary" onClick={startAdding}><Plus size={16} />Tambah SPJ</button>
+        </div>
+      </div>
+      <div className="table-scroll">
+        <table aria-label={`Daftar SPJ tahun ${year}`}>
+          <thead><tr>
+            {columns.map(([key, label]) => <SortableHeader key={key} label={label}
+              sortKey={key} sortConfig={sort} onSort={handleSort} />)}
+            <th scope="col">Aksi</th>
+          </tr></thead>
+          <tbody>
+            {visibleRows.map(row => <tr key={row.id}>
+              <td><strong className="id-text">{row.id}</strong></td>
+              <td>{row.kro}</td><td>{row.account}</td><td>{row.team}</td>
+              <td><strong>{row.description}</strong></td>
+              <td>{displayDate(row.date)}</td><td>{displayDate(row.deadline)}</td>
+              <td><a className="evidence-link" href={row.url} target="_blank" rel="noopener noreferrer">Buka link <ExternalLink size={11} /></a></td>
+              <td><select aria-label={`Flag Status ${row.id}`} value={row.status}
+                onChange={event => changeStatus(row.id, event.target.value)}>
+                {statuses.map(status => <option key={status}>{status}</option>)}
+              </select></td>
+              <td><div className="row-actions">
+                <button className="more-button" aria-label={`Edit ${row.id}`} title="Edit SPJ"
+                  onClick={() => setDraft(row)}><Edit3 size={16} /></button>
+                <button className="more-button danger-action" aria-label={`Hapus ${row.id}`} title="Hapus SPJ"
+                  onClick={() => remove(row)}><Trash2 size={16} /></button>
+              </div></td>
+            </tr>)}
+            {!annualRows.length && <tr><td colSpan={10} className="empty-state">
+              Belum ada SPJ untuk tahun {year}. Pilih Tambah SPJ untuk mencatat kegiatan.
+            </td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <div className="pagination">
+        <span aria-live="polite">Menampilkan {annualRows.length ? offset + 1 : 0}–{offset + visibleRows.length} dari {annualRows.length} SPJ</span>
+        <div>
+          <button className="button button-secondary" disabled={currentPage === 1}
+            onClick={() => setPage(currentPage - 1)}>Sebelumnya</button>
+          <b>Halaman {currentPage} dari {pageCount}</b>
+          <button className="button button-secondary" disabled={currentPage === pageCount}
+            onClick={() => setPage(currentPage + 1)}>Berikutnya</button>
+        </div>
+      </div>
+    </section>}
+    {draft && <div className="modal-backdrop" onKeyDown={event => {
+      if (event.key === 'Escape') setDraft(null)
+    }}>
+      <section className="modal spj-modal" role="dialog" aria-modal="true" aria-labelledby="spj-title">
+        <div className="modal-head">
+          <h2 id="spj-title">{editing ? 'Edit SPJ' : 'Tambah SPJ'}</h2>
+          <button className="icon-button" aria-label="Tutup" onClick={() => setDraft(null)}><X size={19} /></button>
+        </div>
+        <p className="modal-intro">ID dibuat otomatis. Tahun pencatatan mengikuti tanggal SPJ.</p>
+        <form onSubmit={save}>
+          <div className="date-fields">
+            <label>ID<input readOnly value={draft.id} /></label>
+            <label>KRO kegiatan<input autoFocus name="kro" defaultValue={draft.kro} required pattern=".*\S.*" /></label>
+          </div>
+          <label>Akun<input name="account" defaultValue={draft.account} required pattern=".*\S.*" placeholder="Masukkan kode akun" /></label>
+          <label>Tim<select name="team" required defaultValue={draft.team ?? ''}>
+            <option value="">Pilih tim</option>
+            {teams.map(team => <option key={team}>{team}</option>)}
+          </select></label>
+          <label>Deskripsi kegiatan<input name="description" defaultValue={draft.description} required pattern=".*\S.*" /></label>
+          <div className="date-fields">
+            <label>Tanggal SPJ<input name="date" defaultValue={draft.date} type="date" required /></label>
+            <label>Tenggat<input name="deadline" defaultValue={draft.deadline} type="date" required /></label>
+          </div>
+          <label>Link lokasi<input name="url" defaultValue={draft.url} type="url" pattern="https?://.+" placeholder="https://..." required /></label>
+          <label>Flag Status<select name="status" defaultValue={draft.status}>
+            {statuses.map(status => <option key={status}>{status}</option>)}
+          </select></label>
+          <div className="modal-actions">
+            <button className="button button-secondary" type="button" onClick={() => setDraft(null)}>Batal</button>
+            <button className="button button-primary" type="submit">{editing ? 'Simpan perubahan' : 'Simpan SPJ'}</button>
+          </div>
+        </form>
+      </section>
+    </div>}
+  </div>
+}
+
+export function SpjSummary({ rows, openList }) {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const deadline = row => new Date(row.deadline + 'T00:00:00')
+  const followUp = rows.filter(row => row.status === 'Berjalan' ||
+    (row.status === 'Belum Mulai' && deadline(row) <= today))
+    .sort((a, b) => a.deadline.localeCompare(b.deadline))
+  const count = status => rows.filter(row => row.status === status).length
+  const cards = [
+    ['Total SPJ', rows.length, FileText, 'teal'],
+    ['SPJ selesai', count('Selesai'), CheckCircle2, 'blue'],
+    ['SPJ sedang berjalan', count('Berjalan'), Activity, 'orange'],
+    ['SPJ belum mulai', count('Belum Mulai'), Clock3, 'violet'],
+  ]
+
+  return <>
+    <div className="activity-summary-grid">
+      {cards.map(([label, total, Icon, tone]) => <div className="activity-summary-card" key={label}>
+        <div className={`stat-icon ${tone}`}><Icon size={19} /></div>
+        <span>{label}</span><strong>{total}</strong>
+      </div>)}
+    </div>
+    <section className="panel spj-followup">
+      <div className="panel-heading">
+        <h2>SPJ berjalan dan perlu tindak lanjut</h2>
+        <button className="text-button" onClick={openList}>Lihat daftar SPJ</button>
+      </div>
+      {!followUp.length && <div className="empty-state">{rows.length
+        ? 'Tidak ada SPJ yang sedang berjalan atau perlu ditindaklanjuti.'
+        : 'Belum ada SPJ untuk tahun ini. Buka Daftar SPJ untuk menambahkan data.'}</div>}
+      {followUp.map(row => <article key={row.id}>
+        <div><strong>{row.description}</strong><p>{row.id} · {row.team} · {row.status}</p></div>
+        <time dateTime={row.deadline} className={deadline(row) < today ? 'orange-text' : ''}>
+          {deadline(row) < today ? 'Lewat tenggat' : +deadline(row) === +today ? 'Tenggat hari ini' : 'Tenggat'} · {displayDate(row.deadline)}
+        </time>
+        <a className="evidence-link" href={row.url} target="_blank" rel="noopener noreferrer">Buka link <ExternalLink size={11} /></a>
+      </article>)}
+    </section>
+  </>
+}
