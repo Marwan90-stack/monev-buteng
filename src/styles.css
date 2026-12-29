@@ -211,7 +211,10 @@ button { border: 0; cursor: pointer; }
 .dark-mode .spj-tabs select, .dark-mode .spj-panel select { background: #122321; }
 .dark-mode .spj-modal label { color: var(--ink); }
 .dark-mode .spj-panel, .dark-mode .spj-modal { color-scheme: dark; }
-.partner-table-actions { display: flex; align-items: center; gap: 8px; }
+.partner-table-panel .table-toolbar, .table-toolbar .partner-table-actions { flex-wrap: wrap; align-items: center; gap: 10px; }
+.partner-table-actions .activity-filter-label { flex-wrap: wrap; }
+.partner-table-actions .activity-filter select { max-width: min(200px, 65vw); text-overflow: ellipsis; }
+.dark-mode .partner-table-actions select { color: var(--ink); background: #122321; }
 .profile-trigger { display: flex; align-items: center; gap: 10px; padding: 0; background: transparent; }
 .profile-trigger:hover .avatar { box-shadow: 0 0 0 4px var(--soft-primary); }
 .profile-popover { position: absolute; right: 0; top: 47px; width: 235px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 15px 40px #22463c18; padding: 15px; z-index: 25; }

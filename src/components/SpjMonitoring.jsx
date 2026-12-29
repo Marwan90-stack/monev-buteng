@@ -97,60 +97,60 @@ export function SpjMonitoring({ rows, setRows }) {
       </select></label>
     </div>
     {tab === 'summary' ? <SpjSummary rows={annualRows} openList={() => setTab('list')} /> :
-    <section className="panel table-panel spj-panel">
-      <div className="table-toolbar">
-        <strong>Daftar SPJ seluruh kegiatan ({annualRows.length})</strong>
-        <div className="spj-actions">
-          <button className="button button-secondary" disabled={!annualRows.length} onClick={handleDownload}>
-            <Download size={15} />Download Excel
-          </button>
-          <button className="button button-primary" onClick={startAdding}><Plus size={16} />Tambah SPJ</button>
+      <section className="panel table-panel spj-panel">
+        <div className="table-toolbar">
+          <strong>Daftar SPJ seluruh kegiatan ({annualRows.length})</strong>
+          <div className="spj-actions">
+            <button className="button button-secondary" disabled={!annualRows.length} onClick={handleDownload}>
+              <Download size={15} />Download Excel
+            </button>
+            <button className="button button-primary" onClick={startAdding}><Plus size={16} />Tambah SPJ</button>
+          </div>
         </div>
-      </div>
-      <div className="table-scroll">
-        <table aria-label={`Daftar SPJ tahun ${year}`}>
-          <thead><tr>
-            {columns.map(([key, label]) => <SortableHeader key={key} label={label}
-              sortKey={key} sortConfig={sort} onSort={handleSort} />)}
-            <th scope="col">Aksi</th>
-          </tr></thead>
-          <tbody>
-            {visibleRows.map(row => <tr key={row.id}>
-              <td><strong className="id-text">{row.id}</strong></td>
-              <td>{row.kro}</td>
-              <td><span className="kind-label">{row.category || '—'}</span></td>
-              <td>{row.account}</td><td>{row.team}</td>
-              <td><strong>{row.description}</strong></td>
-              <td>{displayDate(row.date)}</td><td>{displayDate(row.deadline)}</td>
-              <td><a className="evidence-link" href={row.url} target="_blank" rel="noopener noreferrer">Buka link <ExternalLink size={11} /></a></td>
-              <td><select aria-label={`Flag Status ${row.id}`} value={row.status}
-                onChange={event => changeStatus(row.id, event.target.value)}>
-                {statuses.map(status => <option key={status}>{status}</option>)}
-              </select></td>
-              <td><div className="row-actions">
-                <button className="more-button" aria-label={`Edit ${row.id}`} title="Edit SPJ"
-                  onClick={() => setDraft(row)}><Edit3 size={16} /></button>
-                <button className="more-button danger-action" aria-label={`Hapus ${row.id}`} title="Hapus SPJ"
-                  onClick={() => remove(row)}><Trash2 size={16} /></button>
-              </div></td>
-            </tr>)}
-            {!annualRows.length && <tr><td colSpan={columns.length + 1} className="empty-state">
-              Belum ada SPJ untuk tahun {year}. Pilih Tambah SPJ untuk mencatat kegiatan.
-            </td></tr>}
-          </tbody>
-        </table>
-      </div>
-      <div className="pagination">
-        <span aria-live="polite">Menampilkan {annualRows.length ? offset + 1 : 0}–{offset + visibleRows.length} dari {annualRows.length} SPJ</span>
-        <div>
-          <button className="button button-secondary" disabled={currentPage === 1}
-            onClick={() => setPage(currentPage - 1)}>Sebelumnya</button>
-          <b>Halaman {currentPage} dari {pageCount}</b>
-          <button className="button button-secondary" disabled={currentPage === pageCount}
-            onClick={() => setPage(currentPage + 1)}>Berikutnya</button>
+        <div className="table-scroll">
+          <table aria-label={`Daftar SPJ tahun ${year}`}>
+            <thead><tr>
+              {columns.map(([key, label]) => <SortableHeader key={key} label={label}
+                sortKey={key} sortConfig={sort} onSort={handleSort} />)}
+              <th scope="col">Aksi</th>
+            </tr></thead>
+            <tbody>
+              {visibleRows.map(row => <tr key={row.id}>
+                <td><strong className="id-text">{row.id}</strong></td>
+                <td>{row.kro}</td>
+                <td><span className="kind-label">{row.category || '—'}</span></td>
+                <td>{row.account}</td><td>{row.team}</td>
+                <td><strong>{row.description}</strong></td>
+                <td>{displayDate(row.date)}</td><td>{displayDate(row.deadline)}</td>
+                <td><a className="evidence-link" href={row.url} target="_blank" rel="noopener noreferrer">Buka link <ExternalLink size={11} /></a></td>
+                <td><select aria-label={`Flag Status ${row.id}`} value={row.status}
+                  onChange={event => changeStatus(row.id, event.target.value)}>
+                  {statuses.map(status => <option key={status}>{status}</option>)}
+                </select></td>
+                <td><div className="row-actions">
+                  <button className="more-button" aria-label={`Edit ${row.id}`} title="Edit SPJ"
+                    onClick={() => setDraft(row)}><Edit3 size={16} /></button>
+                  <button className="more-button danger-action" aria-label={`Hapus ${row.id}`} title="Hapus SPJ"
+                    onClick={() => remove(row)}><Trash2 size={16} /></button>
+                </div></td>
+              </tr>)}
+              {!annualRows.length && <tr><td colSpan={columns.length + 1} className="empty-state">
+                Belum ada SPJ untuk tahun {year}. Pilih Tambah SPJ untuk mencatat kegiatan.
+              </td></tr>}
+            </tbody>
+          </table>
         </div>
-      </div>
-    </section>}
+        <div className="pagination">
+          <span aria-live="polite">Menampilkan {annualRows.length ? offset + 1 : 0}–{offset + visibleRows.length} dari {annualRows.length} SPJ</span>
+          <div>
+            <button className="button button-secondary" disabled={currentPage === 1}
+              onClick={() => setPage(currentPage - 1)}>Sebelumnya</button>
+            <b>Halaman {currentPage} dari {pageCount}</b>
+            <button className="button button-secondary" disabled={currentPage === pageCount}
+              onClick={() => setPage(currentPage + 1)}>Berikutnya</button>
+          </div>
+        </div>
+      </section>}
     {draft && <div className="modal-backdrop" onKeyDown={event => {
       if (event.key === 'Escape') setDraft(null)
     }}>
@@ -204,7 +204,7 @@ export function SpjSummary({ rows, openList }) {
   const cards = [
     ['Total SPJ', rows.length, FileText, 'teal'],
     ['SPJ selesai', count('Selesai'), CheckCircle2, 'blue'],
-    ['SPJ sedang berjalan', count('Berjalan'), Activity, 'orange'],
+    ['SPJ sedang dikerjakan', count('Berjalan'), Activity, 'orange'],
     ['SPJ belum mulai', count('Belum Mulai'), Clock3, 'violet'],
   ]
 
