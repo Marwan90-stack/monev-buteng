@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { attendance, employees, existingLocation, localDate } from './staffData.js'
 import { PaginatedTable } from './PaginatedTable.jsx'
 import {
   Activity, ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, ChevronDown, ClipboardCheck,
@@ -8,7 +9,7 @@ import {
 } from 'lucide-react'
 
 const adminModules = [
-  { id: 'pegawai', label: 'Kelola pegawai', icon: Users, description: 'Atur data pegawai, jabatan, unit kerja, dan status kepegawaian.', count: '32 pegawai', tone: 'teal' },
+  { id: 'pegawai', label: 'Kelola pegawai', icon: Users, description: 'Atur data pegawai, jabatan, unit kerja, dan status kepegawaian.', count: employees.length + ' pegawai', tone: 'teal' },
   { id: 'kegiatan', label: 'Kelola kegiatan rutin', icon: CalendarRange, description: 'Kelola daftar kegiatan rutin, periode pelaksanaan, dan penanggung jawab.', count: '18 kegiatan', tone: 'violet' },
   { id: 'mitra', label: 'Kelola Petugas', icon: Handshake, description: 'Atur data petugas, proyek kerja sama, dan periode penugasannya.', count: '12 petugas aktif', tone: 'orange' },
   { id: 'surat', label: 'Kelola surat', icon: FileText, description: 'Atur jenis dokumen, alur persetujuan, dan nomor surat.', count: '3 jenis dokumen', tone: 'blue' },
@@ -44,11 +45,11 @@ const initialROBudgets = [
   { id: 'RO-002', code: 'RO.002', program: 'Program Penyediaan dan Pelayanan Informasi Statistik', name: 'Penyediaan data dan informasi statistik', amount: 600000000 },
   { id: 'RO-003', code: 'RO.003', program: 'Program Dukungan Manajemen', name: 'Dukungan operasional kegiatan kantor', amount: 570000000 },
 ]
-const todayStaffDate = new Date().toISOString().slice(0, 10)
-const initialStaffLogs = [
-  { id: 'ACT-001', initials: 'DP', name: 'Dina Permata', role: 'Analis Kebijakan', activity: 'Menyelesaikan rekap evaluasi mingguan', location: 'Sedang di Kantor', team: 'Subbagian Umum', evidenceLink: 'https://drive.google.com/', date: todayStaffDate, time: '09:42', tone: 'violet' },
-  { id: 'ACT-002', initials: 'BS', name: 'Budi Santoso', role: 'Staf Administrasi', activity: 'Mengajukan surat keluar baru', location: 'Sedang di Kantor', team: 'Fungsi Statistik Sosial', evidenceLink: 'https://drive.google.com/', date: todayStaffDate, time: '09:18', tone: 'orange' },
-  { id: 'ACT-003', initials: 'SA', name: 'Siti Aminah', role: 'Bendahara', activity: 'Memperbarui realisasi anggaran', location: 'Tugas Luar Kantor', team: 'Fungsi IPDS', evidenceLink: 'https://drive.google.com/', date: todayStaffDate, time: '08:56', tone: 'teal' },
+const todayStaffDate = localDate()
+export const initialStaffLogs = [
+  { id: 'ACT-001', employeeId: 'P01', initials: 'DP', name: 'Dina Permata', role: 'Analis Kebijakan', activity: 'Menyelesaikan rekap evaluasi mingguan', location: 'Sedang di Kantor', team: 'Subbagian Umum', evidenceLink: 'https://drive.google.com/', date: todayStaffDate, time: '09:42', tone: 'violet' },
+  { id: 'ACT-002', employeeId: 'P02', initials: 'BS', name: 'Budi Santoso', role: 'Staf Administrasi', activity: 'Mengajukan surat keluar baru', location: 'Sedang di Kantor', team: 'Fungsi Statistik Sosial', evidenceLink: 'https://drive.google.com/', date: todayStaffDate, time: '09:18', tone: 'orange' },
+  { id: 'ACT-003', employeeId: 'P03', initials: 'SA', name: 'Siti Aminah', role: 'Bendahara', activity: 'Memperbarui realisasi anggaran', location: 'Tugas Luar Kantor', team: 'Fungsi IPDS', evidenceLink: 'https://drive.google.com/', date: todayStaffDate, time: '08:56', tone: 'teal' },
 ]
 
 const formatRupiah = (value) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
@@ -423,8 +424,27 @@ export function ExpenseTable({ expenses, onAdd, onEdit, onDelete }) {
 export function ExpenseModal({ expense, roBudgets, onClose, onSubmit }) { const programOptions = ['Program Penyediaan dan Pelayanan Informasi Statistik', 'Program Dukungan Manajemen']; const [date, setDate] = useState(toDateInputValue(expense?.date)); const [description, setDescription] = useState(expense?.description ?? ''); const [category, setCategory] = useState(expense?.category ?? '51 - Belanja Pegawai'); const [program, setProgram] = useState(expense?.program ?? programOptions[0]); const [ro, setRO] = useState(expense?.ro ?? roBudgets[0]?.code ?? ''); const [sourceFund, setSourceFund] = useState(expense?.sourceFund ?? expense?.paymentType ?? 'UP'); const [paymentMethod, setPaymentMethod] = useState(expense?.paymentMethod ?? 'Tunai'); const [vendor, setVendor] = useState(expense?.vendor ?? ''); const [amount, setAmount] = useState(expense?.amount ?? ''); const isEditing = Boolean(expense); const uniqueROBudgets = Array.from(new Map(roBudgets.filter((item) => item.code).map((item) => [item.code, item])).values()); const availableROs = uniqueROBudgets.filter((item) => item.program === program); const roOptions = availableROs.length > 0 ? availableROs : uniqueROBudgets; return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal" onMouseDown={(event) => event.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">{isEditing ? 'EDIT BELANJA' : 'REALISASI BARU'}</p><h2>{isEditing ? 'Edit belanja' : 'Rekam belanja'}</h2></div><button className="icon-button" onClick={onClose}><X size={19} /></button></div><p className="modal-intro">{isEditing ? 'Perbarui informasi transaksi belanja yang dipilih.' : 'Catat transaksi belanja agar penggunaan anggaran selalu terpantau.'}</p><form onSubmit={(event) => { event.preventDefault(); onSubmit({ date: formatDisplayDate(date), description: description || 'Belanja baru', category, program, ro, sourceFund, paymentMethod, vendor: vendor || 'Belum ditentukan', amount: Number(amount) || 0 }) }}><label>Tanggal belanja<input type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label><label>Uraian belanja<input autoFocus value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Contoh: Pengadaan ATK..." required /></label><label>Kategori<div className="select-wrap"><select value={category} onChange={(event) => setCategory(event.target.value)}><option>51 - Belanja Pegawai</option><option>52 - Belanja Barang</option><option>53 - Belanja Modal</option></select><ChevronDown size={16} /></div></label><label>Program<div className="select-wrap"><select value={program} onChange={(event) => { const nextProgram = event.target.value; setProgram(nextProgram); const nextRO = uniqueROBudgets.find((item) => item.program === nextProgram); if (nextRO) setRO(nextRO.code) }}><option>{programOptions[0]}</option><option>{programOptions[1]}</option></select><ChevronDown size={16} /></div></label><label>RO<div className="select-wrap"><select value={ro} onChange={(event) => setRO(event.target.value)} required>{roOptions.map((item) => <option key={item.code} value={item.code}>{item.code} — {item.name}</option>)}</select><ChevronDown size={16} /></div></label><label>Sumber Dana<div className="select-wrap"><select value={sourceFund} onChange={(event) => setSourceFund(event.target.value)}><option>UP</option><option>TUP</option><option>LS</option><option>LS Bendahara</option></select><ChevronDown size={16} /></div></label><label>Metode Pembayaran<div className="select-wrap"><select value={paymentMethod} onChange={(event) => setPaymentMethod(event.target.value)}><option>Tunai</option><option>KKP</option><option>CMS</option></select><ChevronDown size={16} /></div></label><label>Pelaksana / vendor<input value={vendor} onChange={(event) => setVendor(event.target.value)} placeholder="Nama pelaksana atau vendor" required /></label><label>Nilai belanja (rupiah)<input type="number" min="0" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" required /></label><div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose}>Batal</button><button type="submit" className="button button-primary">{isEditing ? 'Simpan perubahan' : 'Simpan belanja'} <ArrowUpRight size={16} /></button></div></form></div></div> }
 export function BudgetLine({ label, value, percent, color }) { return <div className="budget-line"><div><span>{label}</span><strong>{value}</strong></div><div className="progress-track"><div className={color} style={{ width: `${percent}%` }} /></div><small>{percent}%</small></div> }
 
-export function StaffActivity() {
-  const [staffLogs, setStaffLogs] = useState(initialStaffLogs)
+function AttendanceCard({ logs }) {
+  const groups = attendance(logs)
+  const percent = count => employees.length ? count * 100 / employees.length : 0
+  return <div className="panel attendance-panel">
+    <PanelHeading title="Ringkasan hari ini" />
+    <p className="panel-intro">{employees.length} pegawai terdaftar</p>
+    <div className="attendance-stats">
+      {groups.map(([label, count]) => <div key={label}><strong>{count}</strong><span>{label}</span></div>)}
+    </div>
+    <div className="attendance-bar" aria-hidden="true">
+      {groups.map(([label, count]) => <span key={label} style={{ width: percent(count) + '%' }} />)}
+    </div>
+    <div className="attendance-legend" style={{ flexWrap: 'wrap' }}>
+      {groups.map(([label, count, color]) => <span key={label}><i className={'dot ' + color} />
+        {label} {percent(count).toLocaleString('id-ID', { maximumFractionDigits: 2 })}%
+      </span>)}
+    </div>
+  </div>
+}
+
+export function StaffActivity({ staffLogs, setStaffLogs }) {
   const [showActivityModal, setShowActivityModal] = useState(false)
   const [editingStaffActivity, setEditingStaffActivity] = useState(null)
   const [activeTab, setActiveTab] = useState('ringkasan')
@@ -432,6 +452,12 @@ export function StaffActivity() {
   // TODO API FastAPI: Ganti data lokal ini dengan GET /api/pegawai/activities untuk mengambil aktivitas terbaru tim.
   // TODO API FastAPI: Ganti setStaffLogs dengan POST /api/pegawai/activities saat aktivitas baru disimpan.
   const handleAddStaffActivity = (activity) => {
+    // TODO FastAPI: Validasi satu lokasi per pegawai per tanggal saat POST dan PUT di server.
+    const savedLocation = existingLocation(staffLogs, activity.employeeId, activity.date, editingStaffActivity?.id)
+    if (savedLocation && savedLocation !== activity.location) {
+      window.alert(`Lokasi pegawai pada tanggal ini sudah tercatat sebagai ${savedLocation}.`)
+      return
+    }
     setStaffLogs((current) => editingStaffActivity
       ? current.map((item) => item.id === editingStaffActivity.id ? { ...item, ...activity, id: item.id } : item)
       : [{ ...activity, id: `ACT-${String(Date.now())}`, date: activity.date || todayStaffDate }, ...current])
@@ -447,9 +473,10 @@ export function StaffActivity() {
     setStaffLogs((current) => current.filter((item) => item.id !== activityId))
   }
 
-  const todayLogs = staffLogs.filter((log) => (log.date || todayStaffDate) === todayStaffDate)
+  const today = localDate()
+  const todayLogs = staffLogs.filter(log => log.date === today)
 
-  return <div className="page-wrap"><PageIntro eyebrow="AKTIVITAS PEGAWAI" title="Aktivitas Pegawai" description="Pastikan pembagian tugas dan pekerjaan harian tim tetap terpantau. Daftar aktivitas pegawai dapat diunduh untuk mempermudah pembuatan SKP di aplikasi KipApp." action={<button className="button button-primary" onClick={openNewStaffActivity}><Plus size={18} />Catat aktivitas</button>} /><div className="staff-tabs"><button className={activeTab === 'ringkasan' ? 'active' : ''} onClick={() => setActiveTab('ringkasan')}>Ringkasan</button><button className={activeTab === 'hari-ini' ? 'active' : ''} onClick={() => setActiveTab('hari-ini')}>Aktivitas hari ini <b>{todayLogs.length}</b></button><button className={activeTab === 'semua' ? 'active' : ''} onClick={() => setActiveTab('semua')}>Semua aktivitas <b>{staffLogs.length}</b></button></div>{activeTab === 'ringkasan' ? <><div className="content-grid staff-grid"><div className="panel attendance-panel"><PanelHeading title="Ringkasan hari ini" /><div className="attendance-stats"><div><strong>24</strong><span>Hadir</span></div><div><strong>3</strong><span>Dinas luar</span></div><div><strong>2</strong><span>Cuti/izin</span></div></div><div className="attendance-bar"><span style={{ width: '83%' }} /><span style={{ width: '10%' }} /><span style={{ width: '7%' }} /></div><div className="attendance-legend"><span><i className="dot teal-dot" />Hadir 83%</span><span><i className="dot violet-dot" />Dinas luar 10%</span><span><i className="dot gray-dot" />Cuti/izin 7%</span></div></div><div className="panel"><PanelHeading title="Tugas yang berjalan" action="Lihat semua" /><TaskItem name="Rekapitulasi evaluasi mingguan" owner="Dina Permata" progress={92} color="teal" /><TaskItem name="Monitoring progres mitra" owner="Budi Santoso" progress={68} color="violet" /><TaskItem name="Penyusunan laporan realisasi" owner="Siti Aminah" progress={45} color="orange" /></div></div><div className="panel staff-table-panel"><PanelHeading title="Aktivitas terbaru tim" action="Minggu ini ▾" /><div className="staff-rows">{staffLogs.map((log, index) => <StaffRow key={`${log.name}-${log.time}-${index}`} {...log} />)}</div></div></> : activeTab === 'hari-ini' ? <StaffActivityTable logs={todayLogs} title="Aktivitas yang dicatat hari ini" onEdit={openEditStaffActivity} onDelete={handleDeleteStaffActivity} /> : <StaffActivityTable logs={staffLogs} title="Seluruh aktivitas pegawai" withFilters onEdit={openEditStaffActivity} onDelete={handleDeleteStaffActivity} />}{showActivityModal && <StaffActivityModal key={editingStaffActivity?.id ?? 'new'} activity={editingStaffActivity} onClose={() => { setShowActivityModal(false); setEditingStaffActivity(null) }} onSubmit={handleAddStaffActivity} />}</div>
+  return <div className="page-wrap"><PageIntro eyebrow="AKTIVITAS PEGAWAI" title="Aktivitas Pegawai" description="Pastikan pembagian tugas dan pekerjaan harian tim tetap terpantau. Daftar aktivitas pegawai dapat diunduh untuk mempermudah pembuatan SKP di aplikasi KipApp." action={<button className="button button-primary" onClick={openNewStaffActivity}><Plus size={18} />Catat aktivitas</button>} /><div className="staff-tabs"><button className={activeTab === 'ringkasan' ? 'active' : ''} onClick={() => setActiveTab('ringkasan')}>Ringkasan</button><button className={activeTab === 'hari-ini' ? 'active' : ''} onClick={() => setActiveTab('hari-ini')}>Aktivitas hari ini <b>{todayLogs.length}</b></button><button className={activeTab === 'semua' ? 'active' : ''} onClick={() => setActiveTab('semua')}>Semua aktivitas <b>{staffLogs.length}</b></button></div>{activeTab === 'ringkasan' ? <><div className="content-grid staff-grid"><AttendanceCard logs={todayLogs} /><div className="panel"><PanelHeading title="Tugas yang berjalan" action="Lihat semua" /><TaskItem name="Rekapitulasi evaluasi mingguan" owner="Dina Permata" progress={92} color="teal" /><TaskItem name="Monitoring progres mitra" owner="Budi Santoso" progress={68} color="violet" /><TaskItem name="Penyusunan laporan realisasi" owner="Siti Aminah" progress={45} color="orange" /></div></div><div className="panel staff-table-panel"><PanelHeading title="Aktivitas terbaru tim" action="Minggu ini ▾" /><div className="staff-rows">{staffLogs.map((log, index) => <StaffRow key={`${log.name}-${log.time}-${index}`} {...log} />)}</div></div></> : activeTab === 'hari-ini' ? <StaffActivityTable logs={todayLogs} title="Aktivitas yang dicatat hari ini" onEdit={openEditStaffActivity} onDelete={handleDeleteStaffActivity} /> : <StaffActivityTable logs={staffLogs} title="Seluruh aktivitas pegawai" withFilters onEdit={openEditStaffActivity} onDelete={handleDeleteStaffActivity} />}{showActivityModal && <StaffActivityModal logs={staffLogs} key={editingStaffActivity?.id ?? 'new'} activity={editingStaffActivity} onClose={() => { setShowActivityModal(false); setEditingStaffActivity(null) }} onSubmit={handleAddStaffActivity} />}</div>
 }
 
 export function StaffActivityTable({ logs, title, withFilters = false, onEdit, onDelete }) {
@@ -489,24 +516,25 @@ export function StaffActivityTable({ logs, title, withFilters = false, onEdit, o
 export function TaskItem({ name, owner, progress, color }) { return <div className="task-item"><div className="task-top"><div><strong>{name}</strong><span>{owner}</span></div><b>{progress}%</b></div><div className="progress-track"><div className={color} style={{ width: `${progress}%` }} /></div></div> }
 export function StaffRow({ initials, name, role, activity, location, time, tone }) { return <div className="staff-row"><div className={`avatar ${tone}`}>{initials}</div><div><strong>{name}</strong><span>{role}</span></div><p>{activity}</p><span className={`location-label ${location === 'Tugas Luar Kantor' ? 'outside' : ''}`}>{location || 'Sedang di Kantor'}</span><time>{time}</time></div> }
 
-export function StaffActivityModal({ onClose, onSubmit, activity: previous }) {
-  const [employee, setEmployee] = useState(previous?.name ?? 'Dina Permata')
+export function StaffActivityModal({ onClose, onSubmit, activity: previous, logs = [] }) {
+  const [employeeId, setEmployeeId] = useState(previous?.employeeId ?? employees[0].id)
   const [role, setRole] = useState(previous?.role ?? 'Analis Kebijakan')
   const [activity, setActivity] = useState(previous?.activity ?? '')
   const [location, setLocation] = useState(previous?.location ?? 'Sedang di Kantor')
   const [team, setTeam] = useState(previous?.team ?? 'Subbagian Umum')
   const [evidenceLink, setEvidenceLink] = useState(previous?.evidenceLink ?? '')
-  const [date, setDate] = useState(previous?.date ?? todayStaffDate)
-  const employeeOptions = [{ name: 'Dina Permata', role: 'Analis Kebijakan', tone: 'violet' }, { name: 'Budi Santoso', role: 'Staf Administrasi', tone: 'orange' }, { name: 'Siti Aminah', role: 'Bendahara', tone: 'teal' }]
+  const [date, setDate] = useState(previous?.date ?? localDate())
   const teamOptions = ['Subbagian Umum', 'Fungsi Statistik Sosial', 'Fungsi Statistik Produksi', 'Fungsi Statistik Distribusi', 'Fungsi Neraca Wilayah', 'Fungsi IPDS']
-  const selectedEmployee = employeeOptions.find((option) => option.name === employee)
+  const selectedEmployee = employees.find(option => option.id === employeeId)
+  const employee = selectedEmployee.name
+  const lockedLocation = existingLocation(logs, employeeId, date, previous?.id)
   return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal" onMouseDown={(event) => event.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">{previous ? 'EDIT AKTIVITAS' : 'AKTIVITAS BARU'}</p><h2>{previous ? 'Edit aktivitas' : 'Catat aktivitas'}</h2></div><button className="icon-button" onClick={onClose}><X size={19} /></button></div><p className="modal-intro">Isi rincian pekerjaan dan hasil yang dicapai.</p><form onSubmit={event => {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
     // TODO FastAPI: Kirim data ke POST /api/pegawai/activities atau PUT /api/pegawai/activities/{id}.
     onSubmit({
       initials: employee.split(' ').map(word => word[0]).join('').slice(0, 2),
-      name: employee, role, activity, location, team, evidenceLink, date,
+      employeeId, name: employee, role, activity, location: lockedLocation ?? location, team, evidenceLink, date,
       objective: fields.get('objective').trim(),
       target: Number(fields.get('target')),
       actual: Number(fields.get('actual')),
@@ -514,14 +542,20 @@ export function StaffActivityModal({ onClose, onSubmit, activity: previous }) {
       time: previous?.time ?? new Date().toTimeString().slice(0, 5),
       tone: selectedEmployee?.tone ?? previous?.tone,
     })
-  }}><label>Nama pegawai<div className="select-wrap"><select value={employee} onChange={(event) => { const next = employeeOptions.find((option) => option.name === event.target.value); setEmployee(next.name); setRole(next.role) }}><option>Dina Permata</option><option>Budi Santoso</option><option>Siti Aminah</option></select><ChevronDown size={16} /></div></label><label>Aktivitas yang dilakukan<input autoFocus value={activity} onChange={(event) => setActivity(event.target.value)} placeholder="Contoh: Menyelesaikan rekap laporan..." required /></label>
+  }}><label>Nama pegawai<div className="select-wrap"><select value={employeeId} onChange={event => {
+    const next = employees.find(option => option.id === event.target.value)
+    setEmployeeId(next.id)
+    setRole(next.role)
+  }}>{employees.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}</select><ChevronDown size={16} /></div></label><label>Aktivitas yang dilakukan<input autoFocus value={activity} onChange={(event) => setActivity(event.target.value)} placeholder="Contoh: Menyelesaikan rekap laporan..." required /></label>
     <label>Sasaran<input name="objective" defaultValue={previous?.objective} required pattern=".*\S.*" /></label>
     <div className="date-fields">
       <label>Target<input name="target" type="number" min="0" step="any" defaultValue={previous?.target} required /></label>
       <label>Realisasi<input name="actual" type="number" min="0" step="any" defaultValue={previous?.actual} required /></label>
     </div>
     <label>Satuan<input name="unit" defaultValue={previous?.unit} placeholder="Contoh: Dokumen" required pattern=".*\S.*" /></label>
-    <label>Jabatan<input value={role} onChange={(event) => setRole(event.target.value)} /></label><label>Tim<div className="select-wrap"><select value={team} onChange={(event) => setTeam(event.target.value)} required>{teamOptions.map((option) => <option key={option}>{option}</option>)}</select><ChevronDown size={16} /></div></label><label>Lokasi Pekerjaan<div className="select-wrap"><select value={location} onChange={(event) => setLocation(event.target.value)} required><option>Tugas Luar Kantor</option><option>Sedang di Kantor</option></select><ChevronDown size={16} /></div></label><label>Link bukti kegiatan<input type="url" value={evidenceLink} onChange={(event) => setEvidenceLink(event.target.value)} placeholder="https://..." /></label><label>Tanggal<input type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label><div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose}>Batal</button><button type="submit" className="button button-primary">{previous ? 'Simpan perubahan' : 'Simpan aktivitas'} <ArrowUpRight size={16} /></button></div></form></div></div> }
+    <label>Jabatan<input value={role} onChange={(event) => setRole(event.target.value)} /></label><label>Tim<div className="select-wrap"><select value={team} onChange={(event) => setTeam(event.target.value)} required>{teamOptions.map((option) => <option key={option}>{option}</option>)}</select><ChevronDown size={16} /></div></label><label>Lokasi Pekerjaan<div className="select-wrap"><select disabled={Boolean(lockedLocation)} value={lockedLocation ?? location} onChange={(event) => setLocation(event.target.value)} required><option>Tugas Luar Kantor</option><option>Sedang di Kantor</option></select><ChevronDown size={16} /></div></label>
+    {lockedLocation && <small role="status">Lokasi mengikuti catatan lain pegawai ini pada tanggal yang sama.</small>}
+    <label>Link bukti kegiatan<input type="url" value={evidenceLink} onChange={(event) => setEvidenceLink(event.target.value)} placeholder="https://..." /></label><label>Tanggal<input type="date" value={date} onChange={(event) => setDate(event.target.value)} required /></label><div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose}>Batal</button><button type="submit" className="button button-primary">{previous ? 'Simpan perubahan' : 'Simpan aktivitas'} <ArrowUpRight size={16} /></button></div></form></div></div> }
 
 export function RequestModal({ request, onClose, onSubmit }) { const [kind, setKind] = useState(request?.kind ?? 'Surat Keluar'); const [sequence, setSequence] = useState(request?.sequence ?? ''); const [number, setNumber] = useState(request?.number ?? ''); const [subject, setSubject] = useState(request?.subject ?? ''); const [requester, setRequester] = useState(request?.requester ?? 'Andi Ramadhan'); const [date, setDate] = useState(toDateInputValue(request?.date)); const isEditing = Boolean(request); return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal" onMouseDown={(event) => event.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">{isEditing ? 'EDIT PENGAJUAN' : 'PENGAJUAN BARU'}</p><h2>{isEditing ? 'Edit pengajuan administrasi' : 'Buat pengajuan administrasi'}</h2></div><button className="icon-button" onClick={onClose}><X size={19} /></button></div><p className="modal-intro">Isi informasi singkat di bawah. Anda dapat melengkapinya nanti sebelum dikirim.</p><form onSubmit={(event) => { event.preventDefault(); onSubmit({ subject: subject || 'Pengajuan tanpa judul', kind, sequence: sequence ? Number(sequence) : undefined, number: number || undefined, requester, date: formatDisplayDate(date), status: request?.status ?? 'Menunggu persetujuan' }) }}><label>Jenis dokumen<div className="select-wrap"><select value={kind} onChange={(event) => setKind(event.target.value)}><option>Surat Keluar</option><option>Surat Keputusan</option><option>Surat Tugas</option></select><ChevronDown size={16} /></div></label><label>Nomor urut surat<input type="number" min="1" value={sequence} onChange={(event) => setSequence(event.target.value)} placeholder="Contoh: 19" /></label><label>Nomor surat<input value={number} onChange={(event) => setNumber(event.target.value)} placeholder="Contoh: SK/OUT/2024/019" /></label><label>Perihal pengajuan<input autoFocus value={subject} onChange={(event) => setSubject(event.target.value)} placeholder="Contoh: Undangan rapat koordinasi..." /></label><label>Nama pengaju<input value={requester} onChange={(event) => setRequester(event.target.value)} /></label><label>Tanggal pengajuan<input type="date" value={date} onChange={(event) => setDate(event.target.value)} required={isEditing} /></label><div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose}>Batal</button><button type="submit" className="button button-primary">{isEditing ? 'Simpan perubahan' : 'Simpan pengajuan'} <ArrowUpRight size={16} /></button></div></form></div></div> }
 

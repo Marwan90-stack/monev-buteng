@@ -40,6 +40,7 @@ import { ExpenseTable } from './components/ExpenseTable.jsx'
 import { ExpenseModal } from './components/ExpenseModal.jsx'
 import { BudgetLine } from './components/BudgetLine.jsx'
 import { StaffActivity } from './components/StaffActivity.jsx'
+import { initialStaffLogs as staffActivitySeed } from './components/all.jsx'
 import { SpjMonitoring, createSampleSpj } from './components/SpjMonitoring.jsx'
 import { TaskItem } from './components/TaskItem.jsx'
 import { StaffRow } from './components/StaffRow.jsx'
@@ -145,6 +146,7 @@ function App() {
   const [activePage, setActivePage] = useState('dashboard')
   // TODO FastAPI: Muat data SPJ melalui GET /api/spj setelah login.
   const [spjRows, setSpjRows] = useState(createSampleSpj)
+  const [staffLogs, setStaffLogs] = useState(staffActivitySeed)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [showRequestModal, setShowRequestModal] = useState(false)
   const [editingRequest, setEditingRequest] = useState(null)
@@ -276,7 +278,7 @@ function App() {
         {activePage === 'mitra' && <PartnerMonitoring activities={activities} />}
         {activePage === 'kegiatan' && <ActivityMonitoring activities={activities} onActivitiesChange={setActivities} />}
         {activePage === 'anggaran' && <BudgetMonitoring />}
-        {activePage === 'pegawai' && <StaffActivity />}
+        {activePage === 'pegawai' && <StaffActivity staffLogs={staffLogs} setStaffLogs={setStaffLogs} />}
         {activePage === 'spj' && <SpjMonitoring rows={spjRows} setRows={setSpjRows} />}
         {activePage === 'admin' && <AdminPage onNavigate={handleNavigate} />}
         {activePage === 'help' && <HelpPage />}
