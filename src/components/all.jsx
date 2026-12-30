@@ -158,14 +158,42 @@ export function PartnerMonitoring({ activities }) {
     <PageIntro eyebrow="MONITORING PETUGAS" title="Monitoring Petugas" description="Pantau progres pekerjaan dan kelola seluruh petugas lapangan dalam satu tempat. Tambah petugas hanya bisa dilakukan jika kegiatannya sudah ditambahkan di daftar kegiatan." />
     <div className="partner-tabs"><button className={`partner-tab ${activeTab === 'bertugas' ? 'active' : ''}`} onClick={() => setActiveTab('bertugas')}>Sedang bertugas <b>{activePartners.length}</b></button><button className={`partner-tab ${activeTab === 'kelola' ? 'active' : ''}`} onClick={() => setActiveTab('kelola')}>Kelola Petugas <b>{partnerList.length}</b></button></div>
     {activeTab === 'bertugas' ? <>
-      <div className="partner-summary"><div className="summary-stat"><span>Total petugas aktif</span><strong>{activePartners.length}</strong><small>petugas sedang bertugas</small></div><div className="summary-stat"><span>Rata-rata progres</span><strong>{Number((activePartners.reduce((total, item) => total + item.progress, 0) / (activePartners.length || 1)).toFixed(2))}%</strong><small>petugas sedang bertugas</small></div><div className="summary-stat"><span>Mendekati tenggat</span><strong className="orange-text">2</strong><small>perlu perhatian</small></div></div>
+      <div className="stats-grid partner-stats">
+        <StatCard icon={Users} label="Total petugas aktif" value={activePartners.length}
+          delta="Sedang bertugas" tone="teal" />
+        <StatCard icon={TrendingUp} label="Rata-rata progres"
+          value={`${Number((activePartners.reduce((total, item) => total + item.progress, 0) / (activePartners.length || 1)).toFixed(2))}%`}
+          delta="Petugas aktif" tone="blue" />
+        <StatCard icon={Clock3} label="Mendekati tenggat" value={2}
+          delta="Perlu perhatian" tone="orange" />
+      </div>
       <div className="partner-grid">{activePartners.map((partner) => <PartnerCard key={partner.name} partner={partner} />)}</div>
     </> : <PartnerManagementTable partners={measuredPartners} onAdd={() => { setEditingPartner(null); setShowPartnerModal(true) }} onEdit={(partner) => { setEditingPartner(partner); setShowPartnerModal(true) }} onDelete={handleDeletePartner} onStatusChange={handlePartnerStatusChange} />}
     {showPartnerModal && <PartnerModal key={editingPartner?.name ?? 'new'} activities={activities} partner={editingPartner} onClose={() => { setShowPartnerModal(false); setEditingPartner(null) }} onSubmit={handleAddPartner} />}
   </div>
 }
 
-export function PartnerCard({ partner }) { return <div className="partner-card"><div className="partner-card-head"><div className={`company-logo ${partner.color}`}>{partner.name.split(' ').map((word) => word[0]).join('').slice(0, 2)}</div><button className="more-button"><MoreHorizontal size={18} /></button></div><span className="partner-status"><i />{partner.status}</span><h3>{partner.name}</h3><p>{partner.project}</p><div className="progress-label"><span>Progres pekerjaan</span><strong>{partner.progress}%</strong></div><div className="progress-track"><div style={{ width: `${Math.min(partner.progress, 100)}%` }} className={partner.progress === 100 ? 'complete' : ''} /></div><div className="partner-footer"><span><Users size={14} />{partner.person}</span><span><CalendarDays size={14} />{partner.due}</span></div></div> }
+export function PartnerCard({ partner }) {
+  const initials = partner.name.split(' ').map(word => word[0]).join('').slice(0, 2)
+  return <article className="partner-card">
+    <div className="partner-card-head">
+      <span className={`stat-icon ${partner.color || 'teal'}`}>{initials}</span>
+      <div className="partner-identity">
+        <h3>{partner.name}</h3>
+        <span className="partner-status"><i />{partner.status}</span>
+      </div>
+    </div>
+    <p title={partner.project}>{partner.project}</p>
+    <div className="progress-label"><span>Progres pekerjaan</span><strong>{partner.progress}%</strong></div>
+    <div className="progress-track">
+      <div style={{ width: `${Math.min(partner.progress, 100)}%` }} className={partner.progress === 100 ? 'complete' : ''} />
+    </div>
+    <div className="partner-footer">
+      <span><Users size={14} />{partner.person}</span>
+      <span><CalendarDays size={14} />{partner.due}</span>
+    </div>
+  </article>
+}
 
 export function PartnerManagementTable({ partners, onAdd, onEdit, onDelete, onStatusChange }) {
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' })

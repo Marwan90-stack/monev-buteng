@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BriefcaseBusiness, CalendarDays, ClipboardCheck, Download, Edit3, FileCheck2, FileText, Mail, Plus, Send, Trash2 } from 'lucide-react'
+import { ArrowLeft, BriefcaseBusiness, CalendarDays, ClipboardCheck, Download, Edit3, FileCheck2, Files, FileText, Mail, Plus, Send, Trash2 } from 'lucide-react'
 import { downloadExcel, PageIntro, SortableHeader, StatCard } from './all.jsx'
 import { PaginatedTable } from './PaginatedTable.jsx'
 import { RequestModal } from './RequestModal.jsx'
@@ -25,9 +25,11 @@ export function Administration({ requests, setRequests, references, setReference
     references,
   }
   const isReference = tab === 'references'
+  const showAll = tab === 'all'
+  const activeTab = showAll ? 'summary' : tab
   const setRows = isReference ? setReferences : setRequests
-  const rows = groups[tab] ?? []
-  const section = sections[tab]
+  const rows = showAll ? requests : groups[tab] ?? []
+  const section = showAll ? { ...sections.letters, title: 'Semua usulan surat dan SK', unit: 'usulan' } : sections[tab]
   const columns = [['id', 'ID'], ...(section?.fields ?? [])]
 
   function reset() {
@@ -36,7 +38,7 @@ export function Administration({ requests, setRequests, references, setReference
   }
 
   function switchTab(key, kind = '') {
-    if (tab !== 'summary') clearSearch()
+    if (tab !== 'summary' || key === 'all') clearSearch()
     setTab(key)
     setFilters({ kind })
     setSort({ key: null, direction: 'asc' })
@@ -106,17 +108,19 @@ export function Administration({ requests, setRequests, references, setReference
       description="Pantau usulan surat dan SK serta kelola referensi klasifikasi." />
     <div className="activity-tabs">
       {['summary', ...Object.keys(sections)].map(key =>
-        <button key={key} className={tab === key ? 'activity-tab active' : 'activity-tab'}
-          aria-pressed={tab === key} onClick={() => switchTab(key)}>
+        <button key={key} className={activeTab === key ? 'activity-tab active' : 'activity-tab'}
+          aria-pressed={activeTab === key} onClick={() => switchTab(key)}>
           {sections[key]?.title ?? 'Ringkasan'} {groups[key] && <b>{groups[key].length}</b>}
         </button>)}
     </div>
     {tab === 'summary' ? <>
-      <div className="panel-heading">
-        <h2>{searchTerm.trim() ? 'Hasil pencarian usulan' : 'Total usulan surat dan SK'} · {summaryRows.length}</h2>
-        {searchTerm.trim() && <button className="text-button" onClick={reset}>Hapus pencarian</button>}
-      </div>
+      {searchTerm.trim() && <div className="panel-heading">
+        <h2>Hasil pencarian per jenis surat</h2>
+        <button className="text-button" onClick={reset}>Hapus pencarian</button>
+      </div>}
       <div className="stats-grid">
+        <StatCard icon={Files} tone="teal" label="Total usulan surat dan SK"
+          value={requests.length} delta="Lihat semua" note="↗" onClick={() => switchTab('all')} />
         {[...letterTypes, decision].map((kind, index) => <StatCard key={kind}
           icon={cardIcons[index]} tone={cardTones[index % cardTones.length]}
           label={kind === decision ? 'Surat Keputusan (SK)' : kind}
@@ -132,9 +136,11 @@ export function Administration({ requests, setRequests, references, setReference
           <button className="button button-secondary" disabled={!matches.length} onClick={download}>
             <Download size={15} />Download Excel
           </button>
-          <button className="button button-primary" onClick={() => setDialog({ editing: false })}>
+          {showAll ? <button className="button button-secondary" onClick={() => switchTab('summary')}>
+            <ArrowLeft size={15} />Kembali ke Ringkasan
+          </button> : <button className="button button-primary" onClick={() => setDialog({ editing: false })}>
             <Plus size={16} />{section.add}
-          </button>
+          </button>}
         </div>
       </div>
       <form className="letter-filters" role="search" onSubmit={event => event.preventDefault()}>
@@ -142,9 +148,10 @@ export function Administration({ requests, setRequests, references, setReference
           <label>Kode klasifikasi<input type="search" placeholder="Cari kode" {...filterProps('code')} /></label>
           <label>Klasifikasi<input type="search" placeholder="Cari nama atau keamanan" {...filterProps('classification')} /></label>
         </> : <>
-          {tab === 'letters' && <label>Jenis surat<select {...filterProps('kind')}>
+          {(tab === 'letters' || showAll) && <label>Jenis surat<select {...filterProps('kind')}>
             <option value="">Semua jenis</option>
             {letterTypes.map(kind => <option key={kind}>{kind}</option>)}
+            {showAll && <option value={decision}>Surat Keputusan (SK)</option>}
           </select></label>}
           <label>Bulan<select {...filterProps('month')}>
             <option value="">Semua bulan</option>
@@ -176,13 +183,14 @@ export function Administration({ requests, setRequests, references, setReference
               </div></td>
             </tr>)}
             {!matches.length && <tr><td colSpan={columns.length + 1} className="empty-state">
-              {rows.length ? 'Tidak ada data yang sesuai. Coba reset filter.' : 'Belum ada data. Pilih ' + section.add + ' untuk memulai.'}
+              {rows.length ? 'Tidak ada data yang sesuai. Coba reset filter.' : showAll ? 'Belum ada usulan surat atau SK.' : 'Belum ada data. Pilih ' + section.add + ' untuk memulai.'}
             </td></tr>}
           </tbody>
         </table>}
       </PaginatedTable>
     </section>}
-    {dialog && <RequestModal section={tab} draft={dialog.row ?? newRow()} editing={dialog.editing}
+    {dialog && <RequestModal section={showAll ? (dialog.row.kind === decision ? 'decisions' : 'letters') : tab}
+      draft={dialog.row ?? newRow()} editing={dialog.editing}
       onClose={() => setDialog(null)} onSave={save} />}
   </div>
 }

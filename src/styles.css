@@ -174,14 +174,20 @@ button { border: 0; cursor: pointer; }
 .dark-mode .search-box, .dark-mode .filter-button, .dark-mode .button-secondary, .dark-mode .kind-label, .dark-mode .help-action-icon, .dark-mode .access-badge { background: #1c3331; border-color: var(--line); color: #b6c6c3; }
 .dark-mode .search-box input, .dark-mode .modal input, .dark-mode .modal select, .dark-mode .login-card input { background: #122321; color: var(--ink); border-color: var(--line); }
 .dark-mode .table-toolbar, .dark-mode th { background: #132321; }
-.partner-grid { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-.partner-card { border-radius: 10px; padding: 14px; min-width: 0; }
-.company-logo { width: 34px; height: 34px; border-radius: 9px; font-size: 10px; }
-.partner-status { font-size: 8px; margin-top: 10px; }
-.partner-card h3 { font-size: 12px; margin: 6px 0 3px; }
-.partner-card > p { font-size: 9px; margin-bottom: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.progress-label { font-size: 8px; margin-bottom: 5px; }
-.partner-footer { margin-top: 13px; padding-top: 10px; font-size: 8px; gap: 8px; }
+.partner-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.partner-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.partner-card { padding: 14px; min-width: 0; display: flex; flex-direction: column; }
+.partner-card-head { justify-content: flex-start; align-items: center; gap: 11px; }
+.partner-card .stat-icon { font-size: 11px; font-weight: 700; }
+.partner-card .partner-status { margin-top: 4px; }
+.partner-card h3 { font-size: 12px; margin: 0; overflow-wrap: anywhere; }
+.partner-card > p { margin: 12px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.partner-card .progress-label { margin-top: auto; }
+.partner-footer { margin-top: 12px; padding-top: 10px; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .partner-stats { grid-template-columns: 1fr; }
+  .partner-stats .stat-card { min-height: auto; }
+}
 .dark-mode .quick-action, .dark-mode .nav-item { color: #a6b8b5; }
 .dark-mode .nav-item:hover, .dark-mode .admin-tab:hover { background: #1c3a35; color: var(--primary); }
 .dark-mode .nav-item.active, .dark-mode .admin-tab.active { background: #214d45; color: var(--primary); }
