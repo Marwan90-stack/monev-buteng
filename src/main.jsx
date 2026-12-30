@@ -93,9 +93,9 @@ const allPartners = [
 // Data dummy untuk belanja dan pagu RO. Data ini hanya untuk demo dan akan diganti dengan API FastAPI saat backend siap.
 // TODO API FastAPI: Ganti data lokal ini dengan GET /api/administrasi/expenses agar tabel selalu menampilkan data terbaru dari server.
 const initialExpenses = [
-  { id: 'BLJ/2024/041', date: '18 Des 2024', description: 'Pengadaan ATK rapat koordinasi', category: '52 - Belanja Barang', program: 'Program Dukungan Manajemen', ro: 'RO.001', sourceFund: 'LS', paymentMethod: 'CMS', vendor: 'CV Arunika Jaya', amount: 12500000, status: 'Terverifikasi' },
-  { id: 'BLJ/2024/040', date: '16 Des 2024', description: 'Perjalanan dinas monitoring mitra', category: '52 - Belanja Barang', program: 'Program Penyediaan dan Pelayanan Informasi Statistik', ro: 'RO.002', sourceFund: 'UP', paymentMethod: 'Tunai', vendor: 'Rudi Hartono', amount: 8400000, status: 'Terverifikasi' },
-  { id: 'BLJ/2024/039', date: '12 Des 2024', description: 'Konsumsi rapat evaluasi bulanan', category: '52 - Belanja Barang', program: 'Program Dukungan Manajemen', ro: 'RO.003', sourceFund: 'TUP', paymentMethod: 'KKP', vendor: 'PT Sajian Nusantara', amount: 6750000, status: 'Menunggu verifikasi' },
+  { id: 'BLJ/2024/041', date: '18 Des 2024', description: 'Pengadaan ATK rapat koordinasi', category: '52 - Belanja Barang', program: 'Program Dukungan Manajemen', ro: 'RO.001', sourceFund: 'LS', paymentMethod: 'CMS', vendor: 'CV Arunika Jaya', amount: 12500000 },
+  { id: 'BLJ/2024/040', date: '16 Des 2024', description: 'Perjalanan dinas monitoring mitra', category: '52 - Belanja Barang', program: 'Program Penyediaan dan Pelayanan Informasi Statistik', ro: 'RO.002', sourceFund: 'UP', paymentMethod: 'Tunai', vendor: 'Rudi Hartono', amount: 8400000 },
+  { id: 'BLJ/2024/039', date: '12 Des 2024', description: 'Konsumsi rapat evaluasi bulanan', category: '52 - Belanja Barang', program: 'Program Dukungan Manajemen', ro: 'RO.003', sourceFund: 'TUP', paymentMethod: 'KKP', vendor: 'PT Sajian Nusantara', amount: 6750000 },
 ]
 
 const initialROBudgets = [
