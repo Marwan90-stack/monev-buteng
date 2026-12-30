@@ -40,9 +40,9 @@ const guides = [
     title: 'Monitoring Kegiatan', icon: CalendarRange, tone: 'violet',
     purpose: 'Pantau kegiatan rutin, progres, dan jumlah kegiatan yang belum mulai, berjalan, atau selesai. Nama kegiatan juga menjadi pilihan saat menambah petugas.',
     steps: [
-      [Plus, 'Tambah kegiatan', 'Buka Daftar kegiatan dan pilih Tambah kegiatan. Isi nama, frekuensi, tanggal mulai dan selesai, serta unit penanggung jawab.'],
-      [Edit3, 'Perbarui data atau status', 'Gunakan pensil untuk mengedit rincian. Klik titik tiga di Flag Status untuk memilih Belum Mulai, Berjalan, atau Selesai.'],
-      [Filter, 'Cari dan unduh', 'Pilih Filter status kegiatan. Pilih Semua untuk mengembalikan seluruh daftar, lalu Download Excel jika diperlukan.'],
+      [Plus, 'Tambah kegiatan', 'Isi rincian kegiatan, target lebih dari nol, dan realisasi minimal nol. Progres dihitung dari realisasi dibagi target, maksimal 100%.'],
+      [Edit3, 'Perbarui data atau status', 'Pada progres 0%, pilih Belum Mulai atau Berjalan di form atau Flag Status. Di atas 0% dan di bawah 100%, status otomatis Berjalan. Pada 100%, status Selesai. Flag Belum Mulai mengatur realisasi ke nol dan Selesai menyamakannya dengan target.'],
+      [Filter, 'Cari dan unduh', 'Pilih penanggung jawab, status kegiatan, atau keduanya. Download Excel mengikuti hasil filter. Untuk melihat seluruh daftar, pilih Semua penanggung jawab dan Semua pada filter status.'],
       [Trash2, 'Hapus kegiatan', 'Klik tempat sampah pada baris kegiatan, periksa nama yang muncul, lalu konfirmasi.'],
     ],
   },

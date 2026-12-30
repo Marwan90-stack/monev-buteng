@@ -17,6 +17,8 @@ button { border: 0; cursor: pointer; }
 .main-content > .page-wrap { width: 100%; margin-block: 0; }
 .app-footer { margin-top: auto; padding: 16px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font-size: 11px; }
 .progress-panel .bar { position: relative; }
+.chart-year { padding: 6px 9px; font: inherit; font-size: 12px; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; }
+.dark-mode .chart-year { color-scheme: dark; }
 .progress-panel .bar-col:is(:hover, :focus-visible) .bar { background: var(--primary); }
 .progress-tooltip {
   display: none;
@@ -260,5 +262,9 @@ button { border: 0; cursor: pointer; }
 .profile-details strong { color: var(--ink); font-size: 11px; }
 .running-tasks { max-height: 245px; overflow-y: auto; overflow-wrap: anywhere; }
 .running-tasks .task-top { gap: 12px; }
+.staff-summary-cards { display: grid; gap: 18px; min-width: 0; }
 .running-tasks .task-top b { flex-shrink: 0; }
+.activity-table-panel .activity-table-actions { flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.activity-table-panel .activity-filter-label { flex-direction: column; align-items: flex-start; gap: 5px; }
+.activity-table-panel .activity-filter select { max-width: min(225px, 65vw); text-overflow: ellipsis; }
 .dark-mode .profile-popover { background: #162826; border-color: var(--line); box-shadow: 0 15px 40px #0008; }

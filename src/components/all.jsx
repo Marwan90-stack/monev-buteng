@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { attendance, employees, existingLocation, localDate } from './staffData.js'
+import { activityProgress } from './activityProgress.js'
+import { CompletionChart } from './CompletionChart.jsx'
 import { PaginatedTable } from './PaginatedTable.jsx'
 import {
   Activity, ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, ChevronDown, ClipboardCheck,
@@ -88,17 +90,8 @@ export function Dashboard({ routineActivities, staffLogs, expenses, roBudgets, p
         delta={formatRupiah(totalRealization)} tone="blue" />
     </section>
     <section className="content-grid dashboard-grid">
-      <div className="panel progress-panel"><PanelHeading title="Progres pekerjaan kantor" action="Lihat laporan" /><div className="chart-summary"><div><strong>84%</strong><span>rata-rata progres</span></div><div className="legend"><span><i className="dot teal-dot" />Selesai 18</span><span><i className="dot orange-dot" />Berjalan 7</span><span><i className="dot gray-dot" />Belum mulai 3</span></div></div><div className="bar-chart">
-        {[58, 72, 65, 84, 76, 90, 84, 96, 82, 88, 76, 84].map((height, index) => {
-          const month = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'][index]
-          return <div className="bar-col" key={month} tabIndex={0} role="img" aria-label={`${month} ${height}%`}>
-            <div className={`bar ${index === 7 ? 'highlight' : ''}`} style={{ height: `${height}%` }}>
-              <span className="progress-tooltip" aria-hidden="true">{month} · {height}%</span>
-            </div>
-            <small>{month}</small>
-          </div>
-        })}
-      </div></div>
+      <CompletionChart dates={routineActivities.filter(row => row.status === 'Selesai')
+        .map(row => toDateInputValue(row.end))} onReport={() => onNavigate('kegiatan')} />
       <div className="panel quick-panel"><PanelHeading title="Aksi cepat" /><p className="panel-intro">Selesaikan pekerjaan rutin lebih cepat.</p><QuickAction icon={FilePlus2} title="Ajukan nomor surat" desc="Surat keluar, SK, atau ST" onClick={onNew} disabled={!isAuthenticated} /><QuickAction icon={Users} title="Catat aktivitas pegawai" desc="Tambah kegiatan hari ini" onClick={() => onNavigate('pegawai')} disabled={!isAuthenticated} /><QuickAction icon={Wallet} title="Input realisasi anggaran" desc="Catat penggunaan terbaru" onClick={() => onNavigate('anggaran')} disabled={!isAuthenticated} /></div>
     </section>
     <section className="content-grid bottom-grid"><div className="panel activity-panel"><PanelHeading title="Aktivitas terbaru" action="Lihat semua" />{activities.map((item, index) => <ActivityRow key={index} {...item} />)}</div><div className="panel attention-panel"><PanelHeading title="Perlu perhatian" /><div className="attention-box red"><div className="attention-icon"><AlertCircle size={18} /></div><div><strong>{spjFollowUpCount} SPJ perlu tindak lanjut</strong><p>{spjFollowUpCount ? "Periksa di Monitoring SPJ tahun ini" : "Tidak ada tindak lanjut untuk tahun ini"}</p></div><ArrowUpRight size={16} /></div><div className="attention-box yellow"><div className="attention-icon"><Clock3 size={18} /></div><div><strong>{countUpcomingPartners(partnerList)} petugas mendekati tenggat</strong><p>Dalam 7 hari ke depan</p></div><ArrowUpRight size={16} /></div><div className="tip-box"><Sparkles size={17} /><p><strong>Tips hari ini</strong><br />Perbarui progres pekerjaan setiap sore agar laporan selalu akurat.</p></div></div></section>
@@ -282,6 +275,8 @@ export function PartnerModal({ activities, partner, onClose, onSubmit }) {
 
 
 // Komponen Halaman Monitoring Kegiatan
+const ownerOptions = ['Subbagian Umum', 'Fungsi Statistik Sosial', 'Fungsi Statistik Produksi', 'Fungsi Statistik Distribusi', 'Fungsi Neraca Wilayah', 'Fungsi IPDS']
+
 export function ActivityMonitoring({ activities, onActivitiesChange }) {
   const [activeTab, setActiveTab] = useState('ringkasan')
   const [showActivityModal, setShowActivityModal] = useState(false)
@@ -291,11 +286,15 @@ export function ActivityMonitoring({ activities, onActivitiesChange }) {
   const upcoming = activities.filter((activity) => activity.status === 'Belum Mulai')
 
   // TODO API FastAPI: Ganti initialActivities dengan GET /api/kegiatan?year=2024 untuk memuat seluruh kegiatan tahunan.
-  // TODO API FastAPI: Ganti setActivities dengan POST /api/kegiatan saat form kegiatan baru dikirim ke backend.
+  // TODO FastAPI: POST /api/kegiatan atau PUT /api/kegiatan/{id} dengan target dan actual, gunakan ID dari server.
   const handleAddActivity = (activity) => {
-    onActivitiesChange((current) => editingActivity
-      ? current.map((item) => item.id === editingActivity.id ? { ...item, ...activity, id: item.id, status: item.status, progress: item.progress } : item)
-      : [{ ...activity, id: `KGT/2025/${String(current.length + 2).padStart(3, '0')}`, progress: 0 }, ...current])
+    onActivitiesChange(current => {
+      if (editingActivity) return current.map(item => item.id === editingActivity.id ? { ...item, ...activity } : item)
+      const prefix = 'KGT/' + activity.start.slice(0, 4) + '/'
+      const last = current.reduce((max, row) => row.id.startsWith(prefix)
+        ? Math.max(max, Number(row.id.slice(prefix.length))) : max, 0)
+      return [{ ...activity, id: prefix + String(last + 1).padStart(3, '0') }, ...current]
+    })
     setShowActivityModal(false)
     setEditingActivity(null)
   }
@@ -307,10 +306,22 @@ export function ActivityMonitoring({ activities, onActivitiesChange }) {
     onActivitiesChange((current) => current.filter((item) => item.id !== activityId))
   }
 
-  // TODO API FastAPI: Ganti pembaruan lokal ini dengan PATCH /api/kegiatan/{id}/status saat flag dipilih.
-  // TODO API FastAPI: Setelah berhasil, ambil ulang daftar kegiatan agar ringkasan dan tabel selalu sinkron.
   const handleActivityStatusChange = (activityId, status) => {
-    onActivitiesChange((current) => current.map((activity) => activity.id === activityId ? { ...activity, status, progress: status === 'Selesai' ? 100 : status === 'Belum Mulai' ? 0 : activity.progress } : activity))
+    const row = activities.find(item => item.id === activityId)
+    if (!row || row.status === status) return
+    let actual = status === 'Selesai' ? row.target : 0
+    if (status === 'Berjalan') {
+      const input = window.prompt(`Masukkan realisasi untuk “${row.name}” (minimal 0 dan kurang dari ${row.target}).`, '0')
+      if (input === null) return
+      actual = Number(input.trim().replace(',', '.'))
+      if (!input.trim() || !(actual >= 0 && actual < row.target)) {
+        window.alert('Realisasi harus minimal nol dan kurang dari target. Status tidak diubah.')
+        return
+      }
+    } else if (!window.confirm(`Ubah realisasi “${row.name}” dari ${row.actual} menjadi ${actual}?`)) return
+    // TODO FastAPI: PATCH /api/kegiatan/{id} dengan actual dan started agar status 0% tetap tersimpan.
+    onActivitiesChange(current => current.map(item => item.id === activityId
+      ? { ...item, actual, started: status === 'Berjalan' } : item))
   }
 
   return <div className="page-wrap"><PageIntro eyebrow="MONITORING TAHUNAN" title="Monitoring Kegiatan Rutin" description="Pantau seluruh kegiatan rutin selama setahun secara teratur." />
@@ -324,12 +335,15 @@ export function ActivitySummary({ running, completed, upcoming, total }) { retur
 export function ActivityProgressRow({ activity }) { return <div className="activity-progress-row"><div className="activity-progress-icon"><CalendarDays size={16} /></div><div><strong>{activity.name}</strong><span>{activity.owner} · selesai {activity.end}</span><div className="progress-track"><div style={{ width: `${activity.progress}%` }} /></div></div><b>{activity.progress}%</b></div> }
 export function ActivityTable({ activities, onAdd, onEdit, onDelete, onStatusChange }) {
   const [openMenu, setOpenMenu] = useState(null)
+  const [ownerFilter, setOwnerFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('Semua')
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' })
   const [page, setPage] = useState(1)
   const pageSize = 5
   const statuses = ['Belum Mulai', 'Berjalan', 'Selesai']
-  const filteredActivities = statusFilter === 'Semua' ? activities : activities.filter((activity) => activity.status === statusFilter)
+  const filteredActivities = activities.filter(row =>
+    (!ownerFilter || row.owner === ownerFilter) &&
+    (statusFilter === 'Semua' || row.status === statusFilter))
   const sortedActivities = [...filteredActivities].sort((first, second) => {
     if (!sortConfig.key) return 0
     const getValue = (activity) => sortConfig.key === 'period' ? parsePartnerDate(activity.start) : sortConfig.key === 'progress' ? Number(activity.progress || 0) : sortConfig.key === 'flagStatus' ? activity.status : activity[sortConfig.key] ?? ''
@@ -341,11 +355,51 @@ export function ActivityTable({ activities, onAdd, onEdit, onDelete, onStatusCha
   const pageCount = Math.max(1, Math.ceil(sortedActivities.length / pageSize))
   const visibleActivities = sortedActivities.slice((page - 1) * pageSize, page * pageSize)
   const handleSort = (key) => { setSortConfig((current) => ({ key, direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc' })); setPage(1) }
-  const handleDownload = () => downloadExcel('daftar-kegiatan.xlsx', ['ID Kegiatan', 'Nama kegiatan', 'Frekuensi kegiatan', 'Periode mulai', 'Periode selesai', 'Penanggung jawab', 'Progres', 'Status'], sortedActivities.map((activity) => [activity.id, activity.name, activity.frequency, activity.start, activity.end, activity.owner, `${activity.progress}%`, activity.status]))
-  return <div className="panel table-panel activity-table-panel"><div className="table-toolbar"><strong>Daftar seluruh kegiatan</strong><div className="activity-table-actions"><label className="activity-filter-label"><span>Filter status kegiatan</span><div className="select-wrap activity-filter"><select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1) }} aria-label="Filter status kegiatan"><option>Semua</option>{statuses.map((status) => <option key={status}>{status}</option>)}</select><ChevronDown size={15} /></div></label><button className="button button-secondary" onClick={handleDownload}><Download size={15} />Download Excel</button><button className="button button-primary" onClick={onAdd}><Plus size={16} />Tambah kegiatan</button></div></div><div className="table-scroll"><table><thead><tr><SortableHeader label="ID Kegiatan" sortKey="id" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Nama kegiatan" sortKey="name" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Frekuensi kegiatan" sortKey="frequency" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Periode" sortKey="period" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Penanggung jawab" sortKey="owner" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Progres" sortKey="progress" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Status" sortKey="status" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Flag Status" sortKey="flagStatus" sortConfig={sortConfig} onSort={handleSort} /><th>Aksi</th></tr></thead><tbody>{visibleActivities.length > 0 ? visibleActivities.map((activity) => <tr key={activity.id}><td><strong className="id-text">{activity.id}</strong></td><td><strong>{activity.name}</strong></td><td><span className="kind-label">{activity.frequency}</span></td><td>{activity.start} — {activity.end}</td><td>{activity.owner}</td><td><div className="table-progress"><span>{activity.progress}%</span><div className="progress-track"><div style={{ width: `${activity.progress}%` }} /></div></div></td><td><ActivityStatus status={activity.status} /></td><td><div className="row-actions"><button className="more-button" aria-label={`Ubah flag status ${activity.name}`} title="Ubah flag status" onClick={() => setOpenMenu(openMenu === activity.id ? null : activity.id)}><MoreHorizontal size={17} /></button>{openMenu === activity.id && <div className="status-menu">{statuses.map((status) => <button key={status} className={activity.status === status ? 'selected' : ''} onClick={() => { onStatusChange(activity.id, status); setOpenMenu(null) }}><ActivityStatus status={status} /></button>)}</div>}</div></td><td><div className="row-actions"><button className="more-button" aria-label={`Edit ${activity.name}`} title="Edit kegiatan" onClick={() => onEdit(activity)}><Edit3 size={16} /></button><button className="more-button danger-action" aria-label={`Hapus ${activity.name}`} title="Hapus kegiatan" onClick={() => onDelete(activity.id)}><Trash2 size={16} /></button></div></td></tr>) : <tr><td colSpan="9" className="empty-state">Tidak ada kegiatan dengan status tersebut.</td></tr>}</tbody></table></div><div className="activity-pagination"><span>Menampilkan {sortedActivities.length === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, sortedActivities.length)} dari {sortedActivities.length} kegiatan</span><div><button className="button button-secondary" disabled={page === 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>Sebelumnya</button><b>Halaman {page} dari {pageCount}</b><button className="button button-secondary" disabled={page === pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}>Berikutnya</button></div></div></div>
+  const handleDownload = () => downloadExcel('daftar-kegiatan.xlsx', ['ID Kegiatan', 'Nama kegiatan', 'Frekuensi kegiatan', 'Periode mulai', 'Periode selesai', 'Penanggung jawab', 'Target', 'Realisasi', 'Progres', 'Status'], sortedActivities.map((activity) => [activity.id, activity.name, activity.frequency, activity.start, activity.end, activity.owner, activity.target, activity.actual, `${activity.progress}%`, activity.status]), [6, 7])
+  return <div className="panel table-panel activity-table-panel"><div className="table-toolbar"><strong>Daftar seluruh kegiatan</strong><div className="activity-table-actions">
+    <label className="activity-filter-label">
+      <span>Penanggung jawab</span>
+      <div className="select-wrap activity-filter">
+        <select value={ownerFilter} onChange={event => { setOwnerFilter(event.target.value); setPage(1); setOpenMenu(null) }}>
+          <option value="">Semua penanggung jawab</option>
+          {ownerOptions.map(owner => <option key={owner}>{owner}</option>)}
+        </select>
+        <ChevronDown size={15} />
+      </div>
+    </label>
+    <label className="activity-filter-label"><span>Filter status kegiatan</span><div className="select-wrap activity-filter"><select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); setOpenMenu(null) }} aria-label="Filter status kegiatan"><option>Semua</option>{statuses.map((status) => <option key={status}>{status}</option>)}</select><ChevronDown size={15} /></div></label><button className="button button-secondary" onClick={handleDownload}><Download size={15} />Download Excel</button><button className="button button-primary" onClick={onAdd}><Plus size={16} />Tambah kegiatan</button></div></div><div className="table-scroll"><table><thead><tr><SortableHeader label="ID Kegiatan" sortKey="id" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Nama kegiatan" sortKey="name" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Frekuensi kegiatan" sortKey="frequency" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Periode" sortKey="period" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Penanggung jawab" sortKey="owner" sortConfig={sortConfig} onSort={handleSort} />
+      <SortableHeader label="Target" sortKey="target" sortConfig={sortConfig} onSort={handleSort} />
+      <SortableHeader label="Realisasi" sortKey="actual" sortConfig={sortConfig} onSort={handleSort} />
+      <SortableHeader label="Progres" sortKey="progress" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Status" sortKey="status" sortConfig={sortConfig} onSort={handleSort} /><SortableHeader label="Flag Status" sortKey="flagStatus" sortConfig={sortConfig} onSort={handleSort} /><th>Aksi</th></tr></thead><tbody>{visibleActivities.length > 0 ? visibleActivities.map((activity) => <tr key={activity.id}><td><strong className="id-text">{activity.id}</strong></td><td><strong>{activity.name}</strong></td><td><span className="kind-label">{activity.frequency}</span></td><td>{activity.start} — {activity.end}</td><td>{activity.owner}</td><td>{activity.target}</td><td>{activity.actual}</td><td><div className="table-progress"><span>{activity.progress}%</span><div className="progress-track"><div style={{ width: `${activity.progress}%` }} /></div></div></td><td><ActivityStatus status={activity.status} /></td><td><div className="row-actions"><button className="more-button" aria-label={`Ubah flag status ${activity.name}`} title="Ubah flag status" onClick={() => setOpenMenu(openMenu === activity.id ? null : activity.id)}><MoreHorizontal size={17} /></button>{openMenu === activity.id && <div className="status-menu">{statuses.map((status) => <button key={status} className={activity.status === status ? 'selected' : ''} onClick={() => { onStatusChange(activity.id, status); setOpenMenu(null) }}><ActivityStatus status={status} /></button>)}</div>}</div></td><td><div className="row-actions"><button className="more-button" aria-label={`Edit ${activity.name}`} title="Edit kegiatan" onClick={() => onEdit(activity)}><Edit3 size={16} /></button><button className="more-button danger-action" aria-label={`Hapus ${activity.name}`} title="Hapus kegiatan" onClick={() => onDelete(activity.id)}><Trash2 size={16} /></button></div></td></tr>) : <tr><td colSpan="11" className="empty-state">Tidak ada kegiatan yang sesuai dengan filter.</td></tr>}</tbody></table></div><div className="activity-pagination"><span>Menampilkan {sortedActivities.length === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, sortedActivities.length)} dari {sortedActivities.length} kegiatan</span><div><button className="button button-secondary" disabled={page === 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>Sebelumnya</button><b>Halaman {page} dari {pageCount}</b><button className="button button-secondary" disabled={page === pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}>Berikutnya</button></div></div></div>
 }
 export function ActivityStatus({ status }) { const tone = status === 'Selesai' ? 'success' : status === 'Berjalan' ? 'pending' : 'upcoming'; return <span className={`activity-status ${tone}`}><i />{status}</span> }
-export function ActivityModal({ activity, onClose, onSubmit }) { const [name, setName] = useState(activity?.name ?? ''); const [frequency, setFrequency] = useState(activity?.frequency ?? 'Bulanan'); const [start, setStart] = useState(toDateInputValue(activity?.start)); const [end, setEnd] = useState(toDateInputValue(activity?.end)); const [owner, setOwner] = useState(activity?.owner ?? ''); const ownerOptions = ['Subbagian Umum', 'Fungsi Statistik Sosial', 'Fungsi Statistik Produksi', 'Fungsi Statistik Distribusi', 'Fungsi Neraca Wilayah', 'Fungsi IPDS']; const isEditing = Boolean(activity); return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal" onMouseDown={(event) => event.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">{isEditing ? 'EDIT KEGIATAN' : 'KEGIATAN BARU'}</p><h2>{isEditing ? 'Edit kegiatan' : 'Tambah kegiatan'}</h2></div><button className="icon-button" onClick={onClose}><X size={19} /></button></div><p className="modal-intro">{isEditing ? 'Perbarui informasi kegiatan yang dipilih.' : 'Tambahkan kegiatan agar masuk dalam pemantauan tahunan kantor.'}</p><form onSubmit={(event) => { event.preventDefault(); onSubmit({ name: name || 'Kegiatan baru', frequency, start: start || 'Belum ditentukan', end: end || 'Belum ditentukan', owner: owner || 'Belum ditentukan', status: 'Belum Mulai' }) }}><label>Nama kegiatan<input autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder="Contoh: Rapat koordinasi bulanan" required /></label><label>Frekuensi kegiatan<div className="select-wrap"><select value={frequency} onChange={(event) => setFrequency(event.target.value)}><option>Bulanan</option><option>Triwulanan</option><option>Semesteran</option><option>Tahunan</option></select><ChevronDown size={16} /></div></label><div className="date-fields"><label>Mulai<input type="date" value={start} onChange={(event) => setStart(event.target.value)} required /></label><label>Selesai<input type="date" value={end} onChange={(event) => setEnd(event.target.value)} required /></label></div><label>Penanggung jawab<div className="select-wrap"><select value={owner} onChange={(event) => setOwner(event.target.value)} required><option value="">Pilih penanggung jawab</option>{ownerOptions.map((option) => <option key={option} value={option}>{option}</option>)}</select><ChevronDown size={16} /></div></label><div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose}>Batal</button><button type="submit" className="button button-primary">{isEditing ? 'Simpan perubahan' : 'Simpan kegiatan'} <ArrowUpRight size={16} /></button></div></form></div></div> }
+export function ActivityModal({ activity, onClose, onSubmit }) { 
+  const [target, setTarget] = useState(activity?.target ?? '')
+  const [actual, setActual] = useState(activity?.actual ?? 0)
+  const [started, setStarted] = useState(activity?.status === 'Berjalan')
+  const preview = activityProgress(Number(target), Number(actual), started)
+  const [name, setName] = useState(activity?.name ?? ''); const [frequency, setFrequency] = useState(activity?.frequency ?? 'Bulanan'); const [start, setStart] = useState(toDateInputValue(activity?.start)); const [end, setEnd] = useState(toDateInputValue(activity?.end)); const [owner, setOwner] = useState(ownerOptions.includes(activity?.owner) ? activity.owner : ''); const isEditing = Boolean(activity); return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal" onMouseDown={(event) => event.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">{isEditing ? 'EDIT KEGIATAN' : 'KEGIATAN BARU'}</p><h2>{isEditing ? 'Edit kegiatan' : 'Tambah kegiatan'}</h2></div><button className="icon-button" onClick={onClose}><X size={19} /></button></div><p className="modal-intro">{isEditing ? 'Perbarui informasi kegiatan yang dipilih.' : 'Tambahkan kegiatan agar masuk dalam pemantauan tahunan kantor.'}</p><form onSubmit={(event) => { event.preventDefault(); onSubmit({ name: name || 'Kegiatan baru', frequency, start: start || 'Belum ditentukan', end: end || 'Belum ditentukan', owner, target: Number(target), actual: Number(actual), started: preview.status === 'Berjalan' }) }}><label>Nama kegiatan<input autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder="Contoh: Rapat koordinasi bulanan" required /></label><label>Frekuensi kegiatan<div className="select-wrap"><select value={frequency} onChange={(event) => setFrequency(event.target.value)}><option>Bulanan</option><option>Triwulanan</option><option>Semesteran</option><option>Tahunan</option></select><ChevronDown size={16} /></div></label><div className="date-fields"><label>Mulai<input type="date" value={start} onChange={(event) => setStart(event.target.value)} required /></label><label>Selesai<input type="date" value={end} onChange={(event) => setEnd(event.target.value)} required /></label></div><label>Penanggung jawab<div className="select-wrap"><select value={owner} onChange={(event) => setOwner(event.target.value)} required><option value="">Pilih penanggung jawab</option>{ownerOptions.map((option) => <option key={option} value={option}>{option}</option>)}</select><ChevronDown size={16} /></div></label>
+    <div className="date-fields">
+      <label>Target<input type="number" min="0" step="any" required placeholder="Contoh: 100" value={target}
+        onChange={event => {
+          const field = event.target
+          field.setCustomValidity(field.value && field.valueAsNumber <= 0 ? 'Target harus lebih dari nol.' : '')
+          setTarget(field.value)
+        }} /></label>
+      <label>Realisasi<input type="number" min="0" step="any" required value={actual}
+        onChange={event => setActual(event.target.value)} /></label>
+    </div>
+    {actual !== '' && Number(actual) === 0 && <label>Status pada progres 0%
+      <div className="select-wrap">
+        <select value={started ? 'Berjalan' : 'Belum Mulai'} onChange={event => setStarted(event.target.value === 'Berjalan')}>
+          <option>Belum Mulai</option><option>Berjalan</option>
+        </select><ChevronDown size={16} />
+      </div>
+    </label>}
+    <small aria-live="polite">{Number(target) > 0 && actual !== '' && Number(actual) >= 0
+      ? `Progres otomatis: ${preview.progress}% · ${preview.status}`
+      : 'Isi target lebih dari nol dan realisasi minimal nol.'}</small>
+    <div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose}>Batal</button><button type="submit" className="button button-primary">{isEditing ? 'Simpan perubahan' : 'Simpan kegiatan'} <ArrowUpRight size={16} /></button></div></form></div></div> }
 
 // Komponen Halaman Admin
 export function AdminPage({ onNavigate }) {
@@ -538,6 +592,8 @@ function AttendanceCard({ logs }) {
   </div>
 }
 
+const hasActivityEvidence = log => Boolean(log.evidenceLink?.trim())
+
 export function StaffActivity({ staffLogs, setStaffLogs }) {
   const [showActivityModal, setShowActivityModal] = useState(false)
   const [editingStaffActivity, setEditingStaffActivity] = useState(null)
@@ -570,9 +626,15 @@ export function StaffActivity({ staffLogs, setStaffLogs }) {
   const today = localDate()
   const todayLogs = staffLogs.filter(log => log.date === today)
 
-  return <div className="page-wrap"><PageIntro eyebrow="AKTIVITAS PEGAWAI" title="Aktivitas Pegawai" description="Pastikan pembagian tugas dan pekerjaan harian tim tetap terpantau. Daftar aktivitas pegawai dapat diunduh untuk mempermudah pembuatan SKP di aplikasi KipApp." action={<button className="button button-primary" onClick={openNewStaffActivity}><Plus size={18} />Catat aktivitas</button>} /><div className="staff-tabs"><button className={activeTab === 'ringkasan' ? 'active' : ''} onClick={() => setActiveTab('ringkasan')}>Ringkasan</button><button className={activeTab === 'hari-ini' ? 'active' : ''} onClick={() => setActiveTab('hari-ini')}>Aktivitas hari ini <b>{todayLogs.length}</b></button><button className={activeTab === 'semua' ? 'active' : ''} onClick={() => setActiveTab('semua')}>Semua aktivitas <b>{staffLogs.length}</b></button></div>{activeTab === 'ringkasan' ? <><div className="content-grid staff-grid"><AttendanceCard logs={todayLogs} />
+  return <div className="page-wrap"><PageIntro eyebrow="AKTIVITAS PEGAWAI" title="Aktivitas Pegawai" description="Pastikan pembagian tugas dan pekerjaan harian tim tetap terpantau. Daftar aktivitas pegawai dapat diunduh untuk mempermudah pembuatan SKP di aplikasi KipApp." action={<button className="button button-primary" onClick={openNewStaffActivity}><Plus size={18} />Catat aktivitas</button>} /><div className="staff-tabs"><button className={activeTab === 'ringkasan' ? 'active' : ''} onClick={() => setActiveTab('ringkasan')}>Ringkasan</button><button className={activeTab === 'hari-ini' ? 'active' : ''} onClick={() => setActiveTab('hari-ini')}>Aktivitas hari ini <b>{todayLogs.length}</b></button><button className={activeTab === 'semua' ? 'active' : ''} onClick={() => setActiveTab('semua')}>Semua aktivitas <b>{staffLogs.length}</b></button></div>{activeTab === 'ringkasan' ? <><div className="content-grid staff-grid">
+    <div className="staff-summary-cards">
+      <AttendanceCard logs={todayLogs} />
+      <StatCard icon={AlertCircle} tone="orange" label="Aktivitas tanpa bukti"
+        value={staffLogs.filter(log => !hasActivityEvidence(log)).length}
+        delta={'Dari ' + staffLogs.length + ' aktivitas'} note="di semua periode" />
+    </div>
     <RunningTasks logs={staffLogs} onViewAll={() => setActiveTab('semua')} />
-  </div><div className="panel staff-table-panel"><PanelHeading title="Aktivitas terbaru tim" action="Minggu ini ▾" /><div className="staff-rows">{staffLogs.map((log, index) => <StaffRow key={`${log.name}-${log.time}-${index}`} {...log} />)}</div></div></> : activeTab === 'hari-ini' ? <StaffActivityTable logs={todayLogs} title="Aktivitas yang dicatat hari ini" onEdit={openEditStaffActivity} onDelete={handleDeleteStaffActivity} /> : <StaffActivityTable logs={staffLogs} title="Seluruh aktivitas pegawai" withFilters onEdit={openEditStaffActivity} onDelete={handleDeleteStaffActivity} />}{showActivityModal && <StaffActivityModal logs={staffLogs} key={editingStaffActivity?.id ?? 'new'} activity={editingStaffActivity} onClose={() => { setShowActivityModal(false); setEditingStaffActivity(null) }} onSubmit={handleAddStaffActivity} />}</div>
+  </div><div className="panel staff-table-panel"><PanelHeading title="Aktivitas terbaru tim" action="Hari ini ▾" /><div className="staff-rows">{staffLogs.map((log, index) => <StaffRow key={`${log.name}-${log.time}-${index}`} {...log} />)}</div></div></> : activeTab === 'hari-ini' ? <StaffActivityTable logs={todayLogs} title="Aktivitas yang dicatat hari ini" onEdit={openEditStaffActivity} onDelete={handleDeleteStaffActivity} /> : <StaffActivityTable logs={staffLogs} title="Seluruh aktivitas pegawai" withFilters onEdit={openEditStaffActivity} onDelete={handleDeleteStaffActivity} />}{showActivityModal && <StaffActivityModal logs={staffLogs} key={editingStaffActivity?.id ?? 'new'} activity={editingStaffActivity} onClose={() => { setShowActivityModal(false); setEditingStaffActivity(null) }} onSubmit={handleAddStaffActivity} />}</div>
 }
 
 export function StaffActivityTable({ logs, title, withFilters = false, onEdit, onDelete }) {
@@ -607,7 +669,7 @@ export function StaffActivityTable({ logs, title, withFilters = false, onEdit, o
     <th>Lokasi pekerjaan</th><th>Tim</th><th>Link bukti kegiatan</th><th>Aksi</th></tr></thead><tbody>{visibleLogs.length > 0 ? visibleLogs.map((log, index) => <tr key={`${log.id || log.name}-${log.date}-${log.time}-${index}`}><td>{formatDisplayDate(log.date || todayStaffDate)}</td><td><strong>{log.name}</strong></td><td>{log.role}</td><td>{log.activity}</td>
       <td>{log.objective || '—'}</td><td>{log.target ?? '—'}</td>
       <td>{log.actual ?? '—'}</td><td>{log.unit || '—'}</td>
-      <td>{log.location}</td><td>{log.team || 'Belum ditentukan'}</td><td>{log.evidenceLink ? <a className="evidence-link" href={log.evidenceLink} target="_blank" rel="noreferrer">Lihat bukti</a> : <span>Belum ada</span>}</td><td><div className="row-actions"><button className="more-button" aria-label={`Edit ${log.activity}`} title="Edit aktivitas" onClick={() => onEdit?.(log)}><Edit3 size={16} /></button><button className="more-button danger-action" aria-label={`Hapus ${log.activity}`} title="Hapus aktivitas" onClick={() => onDelete?.(log.id)}><Trash2 size={16} /></button></div></td></tr>) : <tr><td colSpan={12} className="empty-state">{withFilters ? 'Tidak ada aktivitas yang sesuai dengan filter.' : 'Belum ada aktivitas hari ini.'}</td></tr>}</tbody></table></div>{withFilters && <div className="pagination"><span>Menampilkan {filteredLogs.length === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, filteredLogs.length)} dari {filteredLogs.length} aktivitas</span><div><button className="button button-secondary" disabled={page === 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>Sebelumnya</button><b>Halaman {page} dari {pageCount}</b><button className="button button-secondary" disabled={page === pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}>Berikutnya</button></div></div>}</div>
+      <td>{log.location}</td><td>{log.team || 'Belum ditentukan'}</td><td>{hasActivityEvidence(log) ? <a className="evidence-link" href={log.evidenceLink} target="_blank" rel="noreferrer">Lihat bukti</a> : <span>Belum ada</span>}</td><td><div className="row-actions"><button className="more-button" aria-label={`Edit ${log.activity}`} title="Edit aktivitas" onClick={() => onEdit?.(log)}><Edit3 size={16} /></button><button className="more-button danger-action" aria-label={`Hapus ${log.activity}`} title="Hapus aktivitas" onClick={() => onDelete?.(log.id)}><Trash2 size={16} /></button></div></td></tr>) : <tr><td colSpan={12} className="empty-state">{withFilters ? 'Tidak ada aktivitas yang sesuai dengan filter.' : 'Belum ada aktivitas hari ini.'}</td></tr>}</tbody></table></div>{withFilters && <div className="pagination"><span>Menampilkan {filteredLogs.length === 0 ? 0 : (page - 1) * pageSize + 1}–{Math.min(page * pageSize, filteredLogs.length)} dari {filteredLogs.length} aktivitas</span><div><button className="button button-secondary" disabled={page === 1} onClick={() => setPage((current) => Math.max(1, current - 1))}>Sebelumnya</button><b>Halaman {page} dari {pageCount}</b><button className="button button-secondary" disabled={page === pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))}>Berikutnya</button></div></div>}</div>
 }
 function RunningTasks({ logs, onViewAll }) {
   const recorded = value => value != null && String(value).trim() !== '' && Number.isFinite(Number(value))
@@ -615,7 +677,7 @@ function RunningTasks({ logs, onViewAll }) {
     recorded(target) && recorded(actual) && Number(actual) < Number(target))
 
   return <section className="panel">
-    <PanelHeading title="Tugas yang berjalan" action="Lihat semua" onAction={onViewAll} />
+    <PanelHeading title={`Aktivitas belum selesai (${tasks.length})`} action="Lihat semua" onAction={onViewAll} />
     {!tasks.length && <p className="panel-intro">Tidak ada aktivitas dengan realisasi di bawah target.</p>}
     <div className="running-tasks">
       {tasks.map(log => <TaskItem key={log.id} name={log.activity} color={log.tone}

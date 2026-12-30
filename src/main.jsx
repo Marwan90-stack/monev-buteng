@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import './styles.css'
 import { Dashboard } from './components/Dashboard.jsx'
+import { activityProgress } from './components/activityProgress.js'
 import { DocumentTemplates, sampleTemplates } from './components/DocumentTemplates.jsx'
 import { StatCard } from './components/StatCard.jsx'
 import { PanelHeading } from './components/PanelHeading.jsx'
@@ -105,10 +106,10 @@ const initialROBudgets = [
 // Data dummy untuk kegiatan rutin. Data ini hanya untuk demo dan akan diganti dengan API FastAPI saat backend siap.
 // TODO API FastAPI: Ganti data lokal ini dengan GET /api/administrasi/activities agar tabel selalu menampilkan data terbaru dari server.
 const initialActivities = [
-  { id: 'KGT/2024/021', name: 'Rapat Koordinasi Evaluasi Triwulan IV', frequency: 'Triwulanan', start: '18 Des 2024', end: '20 Des 2024', owner: 'Bagian Umum', status: 'Berjalan', progress: 65 },
-  { id: 'KGT/2024/020', name: 'Monitoring dan Evaluasi Mitra', frequency: 'Bulanan', start: '10 Des 2024', end: '28 Des 2024', owner: 'Tim Monev', status: 'Berjalan', progress: 42 },
-  { id: 'KGT/2024/019', name: 'Penyusunan Laporan Tahunan', frequency: 'Tahunan', start: '02 Des 2024', end: '15 Des 2024', owner: 'Sekretariat', status: 'Selesai', progress: 100 },
-  { id: 'KGT/2025/001', name: 'Penyusunan Rencana Kerja 2025', frequency: 'Tahunan', start: '06 Jan 2025', end: '20 Jan 2025', owner: 'Bagian Program', status: 'Belum Mulai', progress: 0 },
+  { id: 'KGT/2024/021', name: 'Rapat Koordinasi Evaluasi Triwulan IV', frequency: 'Triwulanan', start: '18 Des 2026', end: '20 Des 2026', owner: 'Subbagian Umum', target: 100, actual: 65 },
+  { id: 'KGT/2024/020', name: 'Monitoring dan Evaluasi Mitra', frequency: 'Bulanan', start: '10 Des 2026', end: '28 Des 2026', owner: 'Subbagian Umum', target: 100, actual: 42 },
+  { id: 'KGT/2024/019', name: 'Penyusunan Laporan Tahunan', frequency: 'Tahunan', start: '02 Des 2026', end: '15 Des 2026', owner: 'Fungsi Statistik Sosial', target: 100, actual: 100 },
+  { id: 'KGT/2025/001', name: 'Penyusunan Rencana Kerja 2025', frequency: 'Tahunan', start: '06 Jan 2026', end: '20 Jan 2026', owner: 'Fungsi IPDS', target: 100, actual: 0 },
 ]
 
 // Data dummy untuk log aktivitas pegawai. Data ini hanya untuk demo dan akan diganti dengan API FastAPI saat backend siap.
@@ -155,7 +156,10 @@ function App() {
   const [toast, setToast] = useState('')
   const [requests, setRequests] = useState(initialRequests)
   // TODO API FastAPI: Ganti state lokal ini dengan GET /api/kegiatan agar pilihan proyek selalu berasal dari data kegiatan terbaru.
-  const [activities, setActivities] = useState(initialActivities)
+  const [activityRows, setActivities] = useState(initialActivities)
+  const activities = activityRows.map(row => ({
+    ...row, ...activityProgress(row.target, row.actual, row.started),
+  }))
 
   // TODO API FastAPI: Ganti data lokal dengan fetch('/api/dashboard/summary') saat backend siap.
   // TODO API FastAPI: Panggil fungsi ini ketika halaman dibuka untuk mengambil ringkasan terbaru.
