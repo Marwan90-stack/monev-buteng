@@ -3,11 +3,12 @@ import { createRoot } from 'react-dom/client'
 import {
   Activity, ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, ChevronDown, ClipboardCheck,
   Clock3, Download, FileCheck2, FilePlus2, FileText, Handshake, LayoutDashboard, LogIn, LogOut,
-  Menu, MoreHorizontal, Search, ShieldCheck, Sparkles, TrendingUp, Users, Wallet, Edit3, Trash2,
+  Menu, MoreHorizontal, Search, ShieldCheck, Sparkles, TrendingUp, Users, Wallet, Edit3, Trash2, Files,
   X, CircleHelp, CheckCircle2, AlertCircle, Plus, Filter, LockKeyhole, CalendarRange, Moon, Sun
 } from 'lucide-react'
 import './styles.css'
 import { Dashboard } from './components/Dashboard.jsx'
+import { DocumentTemplates, sampleTemplates } from './components/DocumentTemplates.jsx'
 import { StatCard } from './components/StatCard.jsx'
 import { PanelHeading } from './components/PanelHeading.jsx'
 import { QuickAction } from './components/QuickAction.jsx'
@@ -56,6 +57,7 @@ const navItems = [
   { id: 'mitra', label: 'Monitoring Petugas', icon: Handshake },
   { id: 'anggaran', label: 'Penggunaan Anggaran', icon: Wallet },
   { id: 'spj', label: 'Monitoring SPJ', icon: FileCheck2 },
+  { id: 'templates', label: 'Template Dokumen', icon: Files },
   { id: 'admin', label: 'Admin', icon: ShieldCheck },
 ]
 
@@ -128,6 +130,8 @@ const adminModules = [
 
 
 function App() {
+  // TODO FastAPI: Muat daftar dari GET /api/templates setelah login.
+  const [templates, setTemplates] = useState(sampleTemplates)
   const [partnerList, setPartnerList] = useState(allPartners)
   const [expenses, setExpenses] = useState(initialExpenses)
   const [roBudgets, setRoBudgets] = useState(initialROBudgets)
@@ -236,7 +240,9 @@ function App() {
           <button className="icon-button mobile-menu" onClick={() => setSidebarOpen(true)}><Menu size={21} /></button>
           <div className="breadcrumb"><span>Ruang Monev</span><b>/</b><strong>{currentPageTitle}</strong></div>
           <div className="topbar-actions">
-            <div className="search-box"><Search size={17} /><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Cari surat atau klasifikasi..." aria-label="Cari surat atau klasifikasi" /></div>
+            <div className="search-box"><Search size={17} /><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)}
+              placeholder={activePage === 'templates' ? 'Cari kategori atau dokumen...' : 'Cari surat atau klasifikasi...'}
+              aria-label={activePage === 'templates' ? 'Cari kategori atau nama dokumen' : 'Cari surat atau klasifikasi'} /></div>
             <button className="icon-button theme-toggle" onClick={toggleTheme} title={isDarkMode ? 'Gunakan mode terang' : 'Gunakan mode gelap'} aria-label={isDarkMode ? 'Gunakan mode terang' : 'Gunakan mode gelap'}>{isDarkMode ? <Sun size={19} /> : <Moon size={19} />}</button>
             <div className="notification-wrap">
               <button className="icon-button notification-button" onClick={() => setShowNotifications(!showNotifications)}><Bell size={19} /><i /></button>
@@ -260,6 +266,8 @@ function App() {
           roBudgets={roBudgets} setRoBudgets={setRoBudgets} />}
         {activePage === 'pegawai' && <StaffActivity staffLogs={staffLogs} setStaffLogs={setStaffLogs} />}
         {activePage === 'spj' && <SpjMonitoring rows={spjRows} setRows={setSpjRows} />}
+        {activePage === 'templates' && <DocumentTemplates rows={templates} setRows={setTemplates}
+          searchTerm={searchTerm} setSearchTerm={setSearchTerm} notify={setToast} />}
         {activePage === 'admin' && <AdminPage onNavigate={handleNavigate} />}
         {activePage === 'help' && <HelpPage />}
         <footer className="app-footer">Dikembangkan oleh Marwan dengan ☕️ | Copyright © {new Date().getFullYear()}</footer>

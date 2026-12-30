@@ -77,6 +77,15 @@ const guides = [
     ],
   },
   {
+    title: 'Template Dokumen', icon: FileText, tone: 'teal',
+    purpose: 'Temukan dan unduh format dokumen kerja. Template contoh bukan formulir resmi kantor.',
+    steps: [
+      [Download, 'Cari dan unduh', 'Ketik kategori atau nama dokumen di pencarian atas. Pilih Unduh contoh untuk Excel atau Buka template untuk mengakses tautan yang disediakan.'],
+      [Plus, 'Tambah template', 'Isi kategori, nama dokumen, dan link yang dapat diakses tim. ID dibuat otomatis.'],
+      [Edit3, 'Edit atau hapus', 'Pilih pensil untuk mengganti informasi atau link. Tombol tempat sampah menghapus entri dari daftar, bukan file aslinya.'],
+    ],
+  },
+  {
     title: 'Admin', icon: ShieldCheck, tone: 'violet', access: 'Akun admin setelah login',
     purpose: 'Tinjau pengaturan pegawai, kegiatan rutin, petugas, surat, anggaran, dan aktivitas pegawai.',
     steps: [
