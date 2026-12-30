@@ -41,7 +41,7 @@ import { ExpenseModal } from './components/ExpenseModal.jsx'
 import { BudgetLine } from './components/BudgetLine.jsx'
 import { StaffActivity } from './components/StaffActivity.jsx'
 import { initialStaffLogs as staffActivitySeed } from './components/all.jsx'
-import { SpjMonitoring, createSampleSpj } from './components/SpjMonitoring.jsx'
+import { SpjMonitoring, createSampleSpj, countCurrentSpjFollowUp } from './components/SpjMonitoring.jsx'
 import { TaskItem } from './components/TaskItem.jsx'
 import { StaffRow } from './components/StaffRow.jsx'
 import { StaffActivityModal } from './components/StaffActivityModal.jsx'
@@ -77,16 +77,12 @@ const initialRequests = [
 ]
 
 // TODO API FastAPI: Ganti data lokal ini dengan GET /api/administrasi/partners agar tabel selalu menampilkan data terbaru dari server.
-const partners = [
-  { name: 'PT Nusantara Data', project: 'Pengembangan Sistem Informasi', person: 'Andi Wijaya', team: 'Subbagian Umum', start: '02 Des 2024', progress: 78, status: 'Berjalan', due: '28 Des 2024', color: 'teal' },
-  { name: 'CV Bina Karya', project: 'Pemeliharaan Infrastruktur', person: 'Maya Putri', team: 'Fungsi Statistik Produksi', start: '18 Nov 2024', progress: 54, status: 'Berjalan', due: '14 Jan 2025', color: 'violet' },
-  { name: 'PT Solusi Mandiri', project: 'Konsultansi Evaluasi', person: 'Fajar Nugroho', team: 'Fungsi Statistik Distribusi', start: '01 Des 2024', progress: 100, status: 'Selesai', due: '20 Des 2024', color: 'blue' },
-]
-
 const allPartners = [
-  ...partners,
-  { name: 'CV Arunika Jaya', project: 'Penyediaan Alat Tulis Kantor', person: 'Nadia Safitri', team: 'Fungsi Statistik Sosial', start: '12 Des 2024', progress: 35, status: 'Berjalan', due: '24 Jan 2025', color: 'orange' },
-  { name: 'PT Karya Utama', project: 'Jasa Konsultansi Perencanaan', person: 'Rizky Pratama', team: 'Fungsi IPDS', start: '06 Jan 2025', progress: 0, status: 'Belum mulai', due: '10 Feb 2025', color: 'blue' },
+  { name: 'PT Nusantara Data', project: 'Pengembangan Sistem Informasi', person: 'Andi Wijaya', team: 'Subbagian Umum', start: '02 Des 2024', target: 100, actual: 78, status: 'Berjalan', due: '28 Des 2024', color: 'teal' },
+  { name: 'CV Bina Karya', project: 'Pemeliharaan Infrastruktur', person: 'Maya Putri', team: 'Fungsi Statistik Produksi', start: '18 Nov 2024', target: 100, actual: 54, status: 'Berjalan', due: '14 Jan 2025', color: 'violet' },
+  { name: 'PT Solusi Mandiri', project: 'Konsultansi Evaluasi', person: 'Fajar Nugroho', team: 'Fungsi Statistik Distribusi', start: '01 Des 2024', target: 100, actual: 100, status: 'Selesai', due: '20 Des 2024', color: 'blue' },
+  { name: 'CV Arunika Jaya', project: 'Penyediaan Alat Tulis Kantor', person: 'Nadia Safitri', team: 'Fungi Statistik Sosial', start: '12 Des 2024', target: 100, actual: 35, status: 'Berjalan', due: '24 Jan 2025', color: 'orange' },
+  { name: 'PT Karya Utama', project: 'Jasa Konsultansi Perencanaan', person: 'Rizky Pratama', team: 'Fungsi IPDS', start: '06 Jan 2025', target: 100, actual: 0, status: 'Belum Mulai', due: '10 Feb 2025', color: 'blue' },
 ]
 
 
@@ -132,6 +128,9 @@ const adminModules = [
 
 
 function App() {
+  const [partnerList, setPartnerList] = useState(allPartners)
+  const [expenses, setExpenses] = useState(initialExpenses)
+  const [roBudgets, setRoBudgets] = useState(initialROBudgets)
   const [activePage, setActivePage] = useState('dashboard')
   // TODO FastAPI: Muat data SPJ melalui GET /api/spj setelah login.
   const [spjRows, setSpjRows] = useState(createSampleSpj)
@@ -247,13 +246,18 @@ function App() {
           </div>
         </header>
 
-        {activePage === 'dashboard' && <Dashboard activities={recentActivities} onNew={openNewRequestModal} onNavigate={handleNavigate} isAuthenticated={isAuthenticated} onRefresh={refreshDashboardData} />}
+        {activePage === 'dashboard' && <Dashboard
+          routineActivities={activities} staffLogs={staffLogs} partnerList={partnerList}
+          expenses={expenses} roBudgets={roBudgets} spjFollowUpCount={countCurrentSpjFollowUp(spjRows)}
+          activities={recentActivities} onNew={openNewRequestModal} onNavigate={handleNavigate}
+          isAuthenticated={isAuthenticated} onRefresh={refreshDashboardData} />}
         {activePage === 'administrasi' && <Administration requests={requests} setRequests={setRequests}
           references={references} setReferences={setReferences} searchTerm={searchTerm}
           clearSearch={() => setSearchTerm('')} quickStart={quickStart} notify={setToast} />}
-        {activePage === 'mitra' && <PartnerMonitoring activities={activities} />}
+        {activePage === 'mitra' && <PartnerMonitoring activities={activities} partnerList={partnerList} setPartnerList={setPartnerList} />}
         {activePage === 'kegiatan' && <ActivityMonitoring activities={activities} onActivitiesChange={setActivities} />}
-        {activePage === 'anggaran' && <BudgetMonitoring />}
+        {activePage === 'anggaran' && <BudgetMonitoring expenses={expenses} setExpenses={setExpenses}
+          roBudgets={roBudgets} setRoBudgets={setRoBudgets} />}
         {activePage === 'pegawai' && <StaffActivity staffLogs={staffLogs} setStaffLogs={setStaffLogs} />}
         {activePage === 'spj' && <SpjMonitoring rows={spjRows} setRows={setSpjRows} />}
         {activePage === 'admin' && <AdminPage onNavigate={handleNavigate} />}

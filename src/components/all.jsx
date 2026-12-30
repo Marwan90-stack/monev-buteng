@@ -18,23 +18,6 @@ const adminModules = [
 ]
 
 
-const allPartners = [
-  { name: 'PT Nusantara Data', project: 'Pengembangan Sistem Informasi', person: 'Andi Wijaya', team: 'Subbagian Umum', start: '02 Des 2024', target: 100, actual: 78, status: 'Berjalan', due: '28 Des 2024', color: 'teal' },
-  { name: 'CV Bina Karya', project: 'Pemeliharaan Infrastruktur', person: 'Maya Putri', team: 'Fungsi Statistik Produksi', start: '18 Nov 2024', target: 100, actual: 54, status: 'Berjalan', due: '14 Jan 2025', color: 'violet' },
-  { name: 'PT Solusi Mandiri', project: 'Konsultansi Evaluasi', person: 'Fajar Nugroho', team: 'Fungsi Statistik Distribusi', start: '01 Des 2024', target: 100, actual: 100, status: 'Selesai', due: '20 Des 2024', color: 'blue' },
-  { name: 'CV Arunika Jaya', project: 'Penyediaan Alat Tulis Kantor', person: 'Nadia Safitri', team: 'Fungi Statistik Sosial', start: '12 Des 2024', target: 100, actual: 35, status: 'Berjalan', due: '24 Jan 2025', color: 'orange' },
-  { name: 'PT Karya Utama', project: 'Jasa Konsultansi Perencanaan', person: 'Rizky Pratama', team: 'Fungsi IPDS', start: '06 Jan 2025', target: 100, actual: 0, status: 'Belum Mulai', due: '10 Feb 2025', color: 'blue' },
-]
-const initialExpenses = [
-  { id: 'BLJ/2024/041', date: '18 Des 2024', description: 'Pengadaan ATK rapat koordinasi', category: '52 - Belanja Barang', program: 'Program Dukungan Manajemen', ro: 'RO.001', sourceFund: 'LS', paymentMethod: 'CMS', vendor: 'CV Arunika Jaya', amount: 12500000 },
-  { id: 'BLJ/2024/040', date: '16 Des 2024', description: 'Perjalanan dinas monitoring mitra', category: '52 - Belanja Barang', program: 'Program Penyediaan dan Pelayanan Informasi Statistik', ro: 'RO.002', sourceFund: 'UP', paymentMethod: 'Tunai', vendor: 'Rudi Hartono', amount: 8400000 },
-  { id: 'BLJ/2024/039', date: '12 Des 2024', description: 'Konsumsi rapat evaluasi bulanan', category: '52 - Belanja Barang', program: 'Program Dukungan Manajemen', ro: 'RO.003', sourceFund: 'TUP', paymentMethod: 'KKP', vendor: 'PT Sajian Nusantara', amount: 6750000 },
-]
-const initialROBudgets = [
-  { id: 'RO-001', code: 'RO.001', program: 'Program Dukungan Manajemen', name: 'Layanan administrasi perkantoran', amount: 650000000 },
-  { id: 'RO-002', code: 'RO.002', program: 'Program Penyediaan dan Pelayanan Informasi Statistik', name: 'Penyediaan data dan informasi statistik', amount: 600000000 },
-  { id: 'RO-003', code: 'RO.003', program: 'Program Dukungan Manajemen', name: 'Dukungan operasional kegiatan kantor', amount: 570000000 },
-]
 const todayStaffDate = localDate()
 export const initialStaffLogs = [
   { id: 'ACT-001', employeeId: 'P01', initials: 'DP', name: 'Dina Permata', role: 'Analis Kebijakan', activity: 'Menyelesaikan rekap evaluasi mingguan', location: 'Sedang di Kantor', team: 'Subbagian Umum', evidenceLink: 'https://drive.google.com/', date: todayStaffDate, time: '09:42', tone: 'violet' },
@@ -59,14 +42,46 @@ const downloadExcel = (filename, headers, rows, numericColumns = []) => { const 
 
 export { downloadExcel }
 // Komponen Halaman Dashboar / Ringkasan
-export function Dashboard({ activities, onNew, onNavigate, isAuthenticated, onRefresh }) {
+export function countUpcomingPartners(partners, now = new Date()) {
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+  const limit = new Date(today)
+  limit.setDate(today.getDate() + 7)
+  const names = new Set()
+  for (const partner of partners) {
+    if (partner.status !== 'Berjalan') continue
+    const due = parsePartnerDate(partner.due)
+    if (due >= today && due <= limit) names.add(partner.name.trim().toLowerCase())
+  }
+  return names.size
+}
+
+function budgetTotals(expenses, roBudgets) {
+  const sum = rows => rows.reduce((total, row) => total + Number(row.amount || 0), 0)
+  const totalBudget = sum(roBudgets)
+  const totalRealization = sum(expenses)
+  const percent = (totalBudget ? (totalRealization / totalBudget) * 100 : 0).toLocaleString('id-ID', { maximumFractionDigits: 1 })
+  return { totalBudget, totalRealization, percent }
+}
+
+const isRunning = item => item.status === 'Berjalan'
+
+export function Dashboard({ routineActivities, staffLogs, expenses, roBudgets, partnerList,
+  spjFollowUpCount, activities, onNew, onNavigate, isAuthenticated, onRefresh }) {
+  const today = localDate()
+  const loggedIds = new Set(staffLogs.filter(log => log.date === today).map(log => log.employeeId))
+  const loggedCount = employees.filter(employee => loggedIds.has(employee.id)).length
+  const { totalRealization, percent } = budgetTotals(expenses, roBudgets)
   return <div className="page-wrap">
     <section className="welcome-row"><div><p className="eyebrow">{currentDateLabel()}</p><h1>Selamat Datang, Marwan <span>👋</span></h1><p className="subheading">Ringkasan pekerjaan kantor.</p></div><div className="welcome-actions"><button className="button button-secondary" onClick={onRefresh}><Activity size={17} />Perbarui data</button></div></section>
     <section className="stats-grid">
-      <StatCard icon={ClipboardCheck} label="Total pekerjaan aktif" value="28" delta="12%" note="dari bulan lalu" tone="teal" />
-      <StatCard icon={Clock3} label="Menunggu tindakan" value="07" delta="3 baru" note="perlu ditinjau" tone="orange" />
-      <StatCard icon={Handshake} label="Petugas sedang bertugas" value="12" delta="2 selesai" note="bulan ini" tone="violet" />
-      <StatCard icon={Wallet} label="Realisasi anggaran" value="68,4%" delta="Rp 1,24 M" note="dari total pagu" tone="blue" />
+      <StatCard icon={ClipboardCheck} label="Total pekerjaan aktif" value={routineActivities.filter(isRunning).length}
+        delta="Kegiatan" note="sedang berjalan" tone="teal" />
+      <StatCard icon={Users} label="Pegawai mengisi aktivitas" value={loggedCount + ' / ' + employees.length}
+        delta="Hari ini" note="· dari total pegawai" tone="orange" />
+      <StatCard icon={Handshake} label="Petugas sedang bertugas" value={partnerList.filter(isRunning).length}
+        delta={partnerList.length} note="petugas terdaftar" tone="violet" />
+      <StatCard icon={Wallet} label="Realisasi anggaran" value={percent + '%'}
+        delta={formatRupiah(totalRealization)} tone="blue" />
     </section>
     <section className="content-grid dashboard-grid">
       <div className="panel progress-panel"><PanelHeading title="Progres pekerjaan kantor" action="Lihat laporan" /><div className="chart-summary"><div><strong>84%</strong><span>rata-rata progres</span></div><div className="legend"><span><i className="dot teal-dot" />Selesai 18</span><span><i className="dot orange-dot" />Berjalan 7</span><span><i className="dot gray-dot" />Belum mulai 3</span></div></div><div className="bar-chart">
@@ -82,7 +97,7 @@ export function Dashboard({ activities, onNew, onNavigate, isAuthenticated, onRe
       </div></div>
       <div className="panel quick-panel"><PanelHeading title="Aksi cepat" /><p className="panel-intro">Selesaikan pekerjaan rutin lebih cepat.</p><QuickAction icon={FilePlus2} title="Ajukan nomor surat" desc="Surat keluar, SK, atau ST" onClick={onNew} disabled={!isAuthenticated} /><QuickAction icon={Users} title="Catat aktivitas pegawai" desc="Tambah kegiatan hari ini" onClick={() => onNavigate('pegawai')} disabled={!isAuthenticated} /><QuickAction icon={Wallet} title="Input realisasi anggaran" desc="Catat penggunaan terbaru" onClick={() => onNavigate('anggaran')} disabled={!isAuthenticated} /></div>
     </section>
-    <section className="content-grid bottom-grid"><div className="panel activity-panel"><PanelHeading title="Aktivitas terbaru" action="Lihat semua" />{activities.map((item, index) => <ActivityRow key={index} {...item} />)}</div><div className="panel attention-panel"><PanelHeading title="Perlu perhatian" /><div className="attention-box red"><div className="attention-icon"><AlertCircle size={18} /></div><div><strong>3 pengajuan menunggu persetujuan</strong><p>Periksa dan tindak lanjuti hari ini</p></div><ArrowUpRight size={16} /></div><div className="attention-box yellow"><div className="attention-icon"><Clock3 size={18} /></div><div><strong>2 mitra mendekati tenggat</strong><p>Dalam 7 hari ke depan</p></div><ArrowUpRight size={16} /></div><div className="tip-box"><Sparkles size={17} /><p><strong>Tips hari ini</strong><br />Perbarui progres pekerjaan setiap sore agar laporan selalu akurat.</p></div></div></section>
+    <section className="content-grid bottom-grid"><div className="panel activity-panel"><PanelHeading title="Aktivitas terbaru" action="Lihat semua" />{activities.map((item, index) => <ActivityRow key={index} {...item} />)}</div><div className="panel attention-panel"><PanelHeading title="Perlu perhatian" /><div className="attention-box red"><div className="attention-icon"><AlertCircle size={18} /></div><div><strong>{spjFollowUpCount} SPJ perlu tindak lanjut</strong><p>{spjFollowUpCount ? "Periksa di Monitoring SPJ tahun ini" : "Tidak ada tindak lanjut untuk tahun ini"}</p></div><ArrowUpRight size={16} /></div><div className="attention-box yellow"><div className="attention-icon"><Clock3 size={18} /></div><div><strong>{countUpcomingPartners(partnerList)} petugas mendekati tenggat</strong><p>Dalam 7 hari ke depan</p></div><ArrowUpRight size={16} /></div><div className="tip-box"><Sparkles size={17} /><p><strong>Tips hari ini</strong><br />Perbarui progres pekerjaan setiap sore agar laporan selalu akurat.</p></div></div></section>
   </div>
 }
 
@@ -117,15 +132,14 @@ function statusFromCounts(target, actual) {
 }
 
 // Komponen Halaman Monitoring Petugas
-export function PartnerMonitoring({ activities }) {
+export function PartnerMonitoring({ activities, partnerList, setPartnerList }) {
   const [activeTab, setActiveTab] = useState('bertugas')
   const [showPartnerModal, setShowPartnerModal] = useState(false)
-  const [partnerList, setPartnerList] = useState(allPartners)
   const [editingPartner, setEditingPartner] = useState(null)
   const measuredPartners = partnerList.map(item => ({
     ...item, progress: progressPercent(item.target, item.actual),
   }))
-  const activePartners = measuredPartners.filter((partner) => partner.status === 'Berjalan')
+  const activePartners = measuredPartners.filter(isRunning)
 
   // TODO API FastAPI: Ganti data awal lokal ini dengan GET /api/mitra untuk menampilkan seluruh mitra dari database.
   // TODO API FastAPI: Gunakan GET /api/mitra?status=bertugas untuk data pada tab "Sedang bertugas".
@@ -164,7 +178,7 @@ export function PartnerMonitoring({ activities }) {
         <StatCard icon={TrendingUp} label="Rata-rata progres"
           value={`${Number((activePartners.reduce((total, item) => total + item.progress, 0) / (activePartners.length || 1)).toFixed(2))}%`}
           delta="Petugas aktif" tone="blue" />
-        <StatCard icon={Clock3} label="Mendekati tenggat" value={2}
+        <StatCard icon={Clock3} label="Mendekati tenggat" value={countUpcomingPartners(partnerList)}
           delta="Perlu perhatian" tone="orange" />
       </div>
       <div className="partner-grid">{activePartners.map((partner) => <PartnerCard key={partner.name} partner={partner} />)}</div>
@@ -268,7 +282,7 @@ export function ActivityMonitoring({ activities, onActivitiesChange }) {
   const [activeTab, setActiveTab] = useState('ringkasan')
   const [showActivityModal, setShowActivityModal] = useState(false)
   const [editingActivity, setEditingActivity] = useState(null)
-  const running = activities.filter((activity) => activity.status === 'Berjalan')
+  const running = activities.filter(isRunning)
   const completed = activities.filter((activity) => activity.status === 'Selesai')
   const upcoming = activities.filter((activity) => activity.status === 'Belum Mulai')
 
@@ -342,10 +356,8 @@ export function HelpAction({ title, text, icon: Icon }) { return <div className=
 
 
 // Komponen Halaman Penggunaan Anggaran
-export function BudgetMonitoring() {
+export function BudgetMonitoring({ expenses, setExpenses, roBudgets, setRoBudgets }) {
   const [activeTab, setActiveTab] = useState('ringkasan')
-  const [expenses, setExpenses] = useState(initialExpenses)
-  const [roBudgets, setRoBudgets] = useState(initialROBudgets)
   const [showExpenseModal, setShowExpenseModal] = useState(false)
   const [editingExpense, setEditingExpense] = useState(null)
   const [showROBudgetModal, setShowROBudgetModal] = useState(false)
@@ -400,7 +412,7 @@ export function ROBudgetTable({ roBudgets, onAdd, onEdit, onDelete }) {
   </div>
 }
 export function ROBudgetModal({ roBudget, onClose, onSubmit }) { const [code, setCode] = useState(roBudget?.code ?? ''); const [program, setProgram] = useState(roBudget?.program ?? 'Program Penyediaan dan Pelayanan Informasi Statistik'); const [name, setName] = useState(roBudget?.name ?? ''); const [amount, setAmount] = useState(roBudget?.amount ?? ''); const isEditing = Boolean(roBudget); return <div className="modal-backdrop" onMouseDown={onClose}><div className="modal" onMouseDown={(event) => event.stopPropagation()}><div className="modal-head"><div><p className="eyebrow">{isEditing ? 'EDIT PAGU RO' : 'PAGU RO BARU'}</p><h2>{isEditing ? 'Edit pagu per RO' : 'Tambah pagu per RO'}</h2></div><button className="icon-button" onClick={onClose}><X size={19} /></button></div><p className="modal-intro">{isEditing ? 'Perbarui informasi pagu RO yang dipilih.' : 'Tambahkan pagu anggaran berdasarkan rincian output.'}</p><form onSubmit={(event) => { event.preventDefault(); onSubmit({ code: code || 'RO.000', program, name: name || 'Rincian output baru', amount: Number(amount) || 0 }) }}><label>Kode RO<input autoFocus value={code} onChange={(event) => setCode(event.target.value)} placeholder="Contoh: RO.004" required /></label><label>Program<div className="select-wrap"><select value={program} onChange={(event) => setProgram(event.target.value)}><option>Program Penyediaan dan Pelayanan Informasi Statistik</option><option>Program Dukungan Manajemen</option></select><ChevronDown size={16} /></div></label><label>Nama RO<input value={name} onChange={(event) => setName(event.target.value)} placeholder="Nama rincian output" required /></label><label>Total pagu (rupiah)<input type="number" min="0" value={amount} onChange={(event) => setAmount(event.target.value)} placeholder="0" required /></label><div className="modal-actions"><button type="button" className="button button-secondary" onClick={onClose}>Batal</button><button type="submit" className="button button-primary">{isEditing ? 'Simpan perubahan' : 'Simpan data'} <ArrowUpRight size={16} /></button></div></form></div></div> }
-export function BudgetSummary({ expenses, roBudgets }) { const categories = [{ label: '51 - Belanja Pegawai', color: 'teal' }, { label: '52 - Belanja Barang', color: 'violet' }, { label: '53 - Belanja Modal', color: 'orange' }]; const sourceFunds = [{ label: 'UP', color: 'teal' }, { label: 'TUP', color: 'violet' }, { label: 'LS', color: 'orange' }, { label: 'LS Bendahara', color: 'blue' }]; const paymentMethods = [{ label: 'Tunai', color: 'teal' }, { label: 'KKP', color: 'violet' }, { label: 'CMS', color: 'orange' }]; const totalBudget = roBudgets.reduce((total, item) => total + Number(item.amount || 0), 0); const totalRealization = expenses.reduce((total, expense) => total + Number(expense.amount || 0), 0); const categoryTotals = categories.map((category) => ({ ...category, amount: expenses.filter((expense) => expense.category === category.label).reduce((total, expense) => total + Number(expense.amount || 0), 0) })); const sourceFundTotals = sourceFunds.map((fund) => ({ ...fund, amount: expenses.filter((expense) => (expense.sourceFund || 'LS') === fund.label).reduce((total, expense) => total + Number(expense.amount || 0), 0) })); const paymentMethodTotals = paymentMethods.map((method) => ({ ...method, amount: expenses.filter((expense) => (expense.paymentMethod || 'Tunai') === method.label).reduce((total, expense) => total + Number(expense.amount || 0), 0) })); const budgetYear = new Date().getFullYear(); return <><div className="budget-hero"><div><p>Total pagu anggaran {budgetYear}</p><h2>{formatRupiah(totalBudget)}</h2><span><TrendingUp size={15} /> 8,2% lebih tinggi dari periode lalu</span></div><div className="donut"><div><strong>{(totalBudget ? (totalRealization / totalBudget) * 100 : 0).toLocaleString('id-ID', { maximumFractionDigits: 1 })}%</strong><small>terpakai</small></div></div></div><div className="content-grid budget-grid"><div className="panel"><PanelHeading title="Realisasi per kategori" action="Detail" /><div className="budget-list">{categoryTotals.map((category) => <BudgetLine key={category.label} label={category.label} value={formatRupiah(category.amount)} percent={totalRealization ? Math.round((category.amount / totalRealization) * 100) : 0} color={category.color} />)}</div></div><div className="panel budget-note"><div className="note-symbol"><ShieldCheck size={21} /></div><h3>Anggaran terkendali</h3><p>Realisasi anggaran masih berada dalam batas aman untuk periode ini.</p><div className="note-stat"><span>Sisa anggaran</span><strong>{formatRupiah(totalBudget - totalRealization)}</strong></div></div></div><BudgetRealizationByProgramRO expenses={expenses} roBudgets={roBudgets} /><div className="panel budget-type-card"><PanelHeading title="Realisasi per Sumber Dana" action="Detail" /><div className="budget-list">{sourceFundTotals.map((fund) => <BudgetLine key={fund.label} label={fund.label} value={formatRupiah(fund.amount)} percent={totalRealization ? Math.round((fund.amount / totalRealization) * 100) : 0} color={fund.color} />)}</div></div><div className="panel budget-type-card"><PanelHeading title="Realisasi per Metode Pembayaran" action="Detail" /><div className="budget-list">{paymentMethodTotals.map((method) => <BudgetLine key={method.label} label={method.label} value={formatRupiah(method.amount)} percent={totalRealization ? Math.round((method.amount / totalRealization) * 100) : 0} color={method.color} />)}</div></div></> }
+export function BudgetSummary({ expenses, roBudgets }) { const categories = [{ label: '51 - Belanja Pegawai', color: 'teal' }, { label: '52 - Belanja Barang', color: 'violet' }, { label: '53 - Belanja Modal', color: 'orange' }]; const sourceFunds = [{ label: 'UP', color: 'teal' }, { label: 'TUP', color: 'violet' }, { label: 'LS', color: 'orange' }, { label: 'LS Bendahara', color: 'blue' }]; const paymentMethods = [{ label: 'Tunai', color: 'teal' }, { label: 'KKP', color: 'violet' }, { label: 'CMS', color: 'orange' }]; const { totalBudget, totalRealization, percent } = budgetTotals(expenses, roBudgets); const categoryTotals = categories.map((category) => ({ ...category, amount: expenses.filter((expense) => expense.category === category.label).reduce((total, expense) => total + Number(expense.amount || 0), 0) })); const sourceFundTotals = sourceFunds.map((fund) => ({ ...fund, amount: expenses.filter((expense) => (expense.sourceFund || 'LS') === fund.label).reduce((total, expense) => total + Number(expense.amount || 0), 0) })); const paymentMethodTotals = paymentMethods.map((method) => ({ ...method, amount: expenses.filter((expense) => (expense.paymentMethod || 'Tunai') === method.label).reduce((total, expense) => total + Number(expense.amount || 0), 0) })); const budgetYear = new Date().getFullYear(); return <><div className="budget-hero"><div><p>Total pagu anggaran {budgetYear}</p><h2>{formatRupiah(totalBudget)}</h2><span><TrendingUp size={15} /> 8,2% lebih tinggi dari periode lalu</span></div><div className="donut"><div><strong>{percent}%</strong><small>terpakai</small></div></div></div><div className="content-grid budget-grid"><div className="panel"><PanelHeading title="Realisasi per kategori" action="Detail" /><div className="budget-list">{categoryTotals.map((category) => <BudgetLine key={category.label} label={category.label} value={formatRupiah(category.amount)} percent={totalRealization ? Math.round((category.amount / totalRealization) * 100) : 0} color={category.color} />)}</div></div><div className="panel budget-note"><div className="note-symbol"><ShieldCheck size={21} /></div><h3>Anggaran terkendali</h3><p>Realisasi anggaran masih berada dalam batas aman untuk periode ini.</p><div className="note-stat"><span>Sisa anggaran</span><strong>{formatRupiah(totalBudget - totalRealization)}</strong></div></div></div><BudgetRealizationByProgramRO expenses={expenses} roBudgets={roBudgets} /><div className="panel budget-type-card"><PanelHeading title="Realisasi per Sumber Dana" action="Detail" /><div className="budget-list">{sourceFundTotals.map((fund) => <BudgetLine key={fund.label} label={fund.label} value={formatRupiah(fund.amount)} percent={totalRealization ? Math.round((fund.amount / totalRealization) * 100) : 0} color={fund.color} />)}</div></div><div className="panel budget-type-card"><PanelHeading title="Realisasi per Metode Pembayaran" action="Detail" /><div className="budget-list">{paymentMethodTotals.map((method) => <BudgetLine key={method.label} label={method.label} value={formatRupiah(method.amount)} percent={totalRealization ? Math.round((method.amount / totalRealization) * 100) : 0} color={method.color} />)}</div></div></> }
 const expenseCategories = ['51 - Belanja Pegawai', '52 - Belanja Barang', '53 - Belanja Modal']
 
 export function ExpenseTable({ expenses, onAdd, onEdit, onDelete }) {

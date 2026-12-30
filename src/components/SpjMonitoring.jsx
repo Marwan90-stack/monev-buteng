@@ -247,12 +247,21 @@ export function SpjMonitoring({ rows, setRows }) {
   </div>
 }
 
+const deadline = row => new Date(row.deadline + 'T00:00:00')
+const needsFollowUp = (row, today) => row.status === 'Berjalan' ||
+  (row.status === 'Belum Mulai' && deadline(row) <= today)
+
+export function countCurrentSpjFollowUp(rows) {
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  const year = String(today.getFullYear())
+  return rows.filter(row => yearOf(row.date) === year && needsFollowUp(row, today)).length
+}
+
 export function SpjSummary({ rows, openList }) {
   const today = new Date()
   today.setHours(0, 0, 0, 0)
-  const deadline = row => new Date(row.deadline + 'T00:00:00')
-  const followUp = rows.filter(row => row.status === 'Berjalan' ||
-    (row.status === 'Belum Mulai' && deadline(row) <= today))
+  const followUp = rows.filter(row => needsFollowUp(row, today))
     .sort((a, b) => a.deadline.localeCompare(b.deadline))
   const count = status => rows.filter(row => row.status === status).length
   const cards = [
