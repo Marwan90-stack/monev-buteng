@@ -45,7 +45,6 @@ import { SpjMonitoring, createSampleSpj } from './components/SpjMonitoring.jsx'
 import { TaskItem } from './components/TaskItem.jsx'
 import { StaffRow } from './components/StaffRow.jsx'
 import { StaffActivityModal } from './components/StaffActivityModal.jsx'
-import { RequestModal } from './components/RequestModal.jsx'
 import { AccessNotice } from './components/AccessNotice.jsx'
 import { LoginModal } from './components/LoginModal.jsx'
 
@@ -72,9 +71,9 @@ const recentActivities = [
 // Data dummy untuk pengajuan surat, mitra, belanja, dan kegiatan rutin. Data ini hanya untuk demo dan akan diganti dengan API FastAPI saat backend siap.
 // TODO API FastAPI: Ganti data lokal ini dengan GET /api/administrasi/requests agar tabel selalu menampilkan data terbaru dari server.
 const initialRequests = [
-  { id: 'REQ-0001', sequence: 19, number: 'SK/OUT/2024/019', subject: 'Undangan Rapat Koordinasi Triwulan IV', kind: 'Surat Keluar', requester: 'Budi Santoso', date: '18 Des 2024', status: 'Menunggu persetujuan' },
-  { id: 'REQ-0002', sequence: 88, number: 'SK/2024/088', subject: 'Penetapan Tim Pelaksana Kegiatan', kind: 'Surat Keputusan', requester: 'Siti Aminah', date: '17 Des 2024', status: 'Disetujui' },
-  { id: 'REQ-0003', sequence: 112, number: 'ST/2024/112', subject: 'Perjalanan Dinas Monitoring Mitra', kind: 'Surat Tugas', requester: 'Rudi Hartono', date: '16 Des 2024', status: 'Menunggu persetujuan' },
+  { id: 'REQ-0001', sequence: 19, number: 'SK/OUT/2024/019', subject: 'Undangan Rapat Koordinasi Triwulan IV', kind: 'Surat Keluar', requester: 'Budi Santoso', date: '2024-12-18', status: 'Menunggu persetujuan' },
+  { id: 'REQ-0002', sequence: 88, number: 'SK/2024/088', subject: 'Penetapan Tim Pelaksana Kegiatan', kind: 'Surat Keputusan', requester: 'Siti Aminah', date: '2024-12-17', status: 'Disetujui' },
+  { id: 'REQ-0003', sequence: 112, number: 'ST/2024/112', subject: 'Perjalanan Dinas Monitoring Mitra', kind: 'Surat Tugas', requester: 'Rudi Hartono', date: '2024-12-16', status: 'Menunggu persetujuan' },
 ]
 
 // TODO API FastAPI: Ganti data lokal ini dengan GET /api/administrasi/partners agar tabel selalu menampilkan data terbaru dari server.
@@ -133,7 +132,7 @@ const adminModules = [
 
 const helpMenus = [
   { title: 'Ringkasan', icon: LayoutDashboard, access: 'Semua pengguna', tone: 'teal', function: 'Menampilkan kondisi umum pekerjaan kantor, pekerjaan yang perlu perhatian, aktivitas terbaru, progres pekerjaan, dan realisasi anggaran.', add: 'Tidak ada penambahan data langsung. Gunakan Aksi cepat atau buka menu yang sesuai. Aksi cepat akan aktif setelah login.', update: 'Pilih Perbarui data untuk memuat ringkasan terbaru. Hari dan tanggal pada halaman mengikuti waktu saat halaman dibuka.', remove: 'Tidak ada penghapusan data dari halaman Ringkasan.' },
-  { title: 'Administrasi Surat', icon: FileText, access: 'Pegawai yang sudah login; persetujuan mengikuti hak akses.', tone: 'blue', function: 'Mengelola Surat Keluar, Surat Keputusan, dan Surat Tugas dalam satu tempat.', add: 'Buka menu Administrasi Surat, pilih jenis surat pada tab, tekan Buat pengajuan, lalu isi jenis dokumen, nomor urut, nomor surat, perihal, pengaju, dan tanggal.', update: 'Gunakan tombol edit pada kolom Aksi untuk mengubah jenis dokumen, nomor urut, nomor surat, perihal, pengaju, atau tanggal. Pencarian, pengurutan setiap kolom, dan tab jenis surat membantu menemukan data.', remove: 'Gunakan tombol hapus pada kolom Aksi jika memiliki hak akses. Tabel dapat diunduh dalam format Excel .xlsx menggunakan tombol download.' },
+  { title: 'Administrasi Surat', icon: FileText, access: 'Pegawai yang sudah login.', tone: 'blue', function: 'Ringkasan menampilkan jumlah usulan per jenis surat dan SK. Klik kartu untuk melihat daftarnya.', add: 'Di Usulan Surat pilih Usul Surat Keluar. Untuk SK buka Usulan SK dan pilih Usul SK. Gunakan Tambah Referensi untuk mencatat klasifikasi.', update: 'Pilih ikon pensil pada kolom Aksi, ubah isian, lalu simpan. Gunakan filter untuk mencari data atau klik judul kolom untuk mengurutkan.', remove: 'Pilih ikon tempat sampah dan konfirmasi penghapusan. Download Excel mencakup semua halaman sesuai filter.' },
   { title: 'Monitoring Petugas', icon: Handshake, access: 'Pegawai yang sudah login; pengelolaan mengikuti hak akses.', tone: 'orange', function: 'Memantau petugas yang sedang bertugas dan mengelola seluruh data petugas kantor.', add: 'Buka tab Kelola Petugas, pilih Tambah petugas, isi nama, Kegiatan, penanggung jawab, tanggal mulai, tenggat, lalu simpan. Pilihan Kegiatan berasal dari Daftar kegiatan.', update: 'Gunakan tombol edit pada kolom Aksi untuk memperbarui data petugas. Flag Status dapat diubah menjadi Belum Mulai, Berjalan, atau Selesai.', remove: 'Gunakan tombol hapus pada kolom Aksi untuk menghapus baris petugas sesuai hak akses. Kolom Kegiatan, bukan lagi Proyek/Pekerjaan, menunjukkan kegiatan yang ditugaskan.' },
   { title: 'Monitoring Kegiatan', icon: CalendarRange, access: 'Pegawai yang sudah login.', tone: 'violet', function: 'Memantau seluruh kegiatan tahunan melalui Ringkasan kegiatan dan Daftar kegiatan.', add: 'Pada tab Daftar kegiatan, pilih Tambah kegiatan. Isi nama, frekuensi Bulanan/Triwulanan/Semesteran/Tahunan, periode, dan penanggung jawab dari daftar unit yang tersedia.', update: 'Gunakan tombol edit pada kolom Aksi untuk memperbarui kegiatan. Flag Status dapat dipilih menjadi Belum Mulai, Berjalan, atau Selesai, dan tabel dapat difilter berdasarkan status.', remove: 'Gunakan tombol hapus pada kolom Aksi untuk menghapus kegiatan sesuai hak akses. Badge jumlah pada sidebar selalu mengikuti jumlah kegiatan di tabel.' },
   { title: 'Penggunaan Anggaran', icon: Wallet, access: 'Pegawai yang sudah login; pencatatan mengikuti hak akses keuangan.', tone: 'teal', function: 'Melihat ringkasan pagu, realisasi belanja, dan daftar Pagu per RO.', add: 'Di Daftar belanja pilih Rekam belanja baru, lalu isi tanggal, uraian, kategori 51/52/53, Program, RO, Sumber Dana UP/TUP/LS/LS Bendahara, Metode Pembayaran Tunai/KKP/CMS, pelaksana/vendor, dan nilai. Di Pagu per RO pilih Tambah data untuk merekam RO baru.', update: 'Gunakan tombol edit pada kolom Aksi untuk memperbarui belanja atau Pagu per RO. Program dan RO pada belanja mengikuti pilihan yang tersedia di data Pagu per RO. Semua kolom tabel mendukung pengurutan ascending dan descending.', remove: 'Gunakan tombol hapus pada kolom Aksi untuk menghapus belanja atau Pagu per RO sesuai hak akses. Total pagu, Realisasi per Kategori, Jenis Belanja, Program, dan RO dihitung dari data terbaru; tahun total pagu mengikuti tahun berjalan.' },
@@ -148,8 +147,9 @@ function App() {
   const [spjRows, setSpjRows] = useState(createSampleSpj)
   const [staffLogs, setStaffLogs] = useState(staffActivitySeed)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [showRequestModal, setShowRequestModal] = useState(false)
-  const [editingRequest, setEditingRequest] = useState(null)
+  const [quickStart, setQuickStart] = useState(false)
+  // TODO FastAPI: Muat daftar klasifikasi melalui GET /api/administrasi/references.
+  const [references, setReferences] = useState([])
   const [showNotifications, setShowNotifications] = useState(false)
   const [showProfile, setShowProfile] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')
@@ -168,34 +168,18 @@ function App() {
   // TODO API FastAPI: Panggil fungsi ini ketika halaman dibuka untuk mengambil ringkasan terbaru.
   const refreshDashboardData = () => setToast('Data ringkasan diperbarui (mode demo)')
 
-  // TODO API FastAPI: Ganti penambahan lokal ini dengan POST /api/administrasi/requests menggunakan FormData/JSON.
-  // TODO API FastAPI: Setelah berhasil, panggil GET /api/administrasi/requests agar tabel tersinkron dengan server.
-  const handleCreateRequest = (request) => {
-    const nextSequence = Math.max(0, ...requests.map((item) => Number(item.sequence) || 0)) + 1
-    setRequests((current) => editingRequest
-      ? current.map((item) => item.id === editingRequest.id ? { ...item, ...request, id: item.id, date: request.date || item.date } : item)
-      : [{ ...request, id: `REQ-${String(current.length + 1).padStart(4, '0')}`, sequence: request.sequence || nextSequence, number: request.number || `DRAFT/${String(request.sequence || nextSequence).padStart(3, '0')}`, date: request.date || 'Hari ini' }, ...current])
-    setShowRequestModal(false)
-    setEditingRequest(null)
-    setToast(editingRequest ? 'Pengajuan berhasil diperbarui' : 'Pengajuan berhasil disimpan sebagai draft')
-  }
-
   const openNewRequestModal = () => {
-    setEditingRequest(null)
-    setShowRequestModal(true)
-  }
-
-  // TODO API FastAPI: Ganti pembaruan lokal ini dengan DELETE /api/administrasi/requests/{id}.
-  const handleDeleteRequest = (requestId) => {
-    const request = requests.find((item) => item.id === requestId)
-    if (!request || !window.confirm(`Hapus pengajuan "${request.subject}"?`)) return
-    setRequests((current) => current.filter((item) => item.id !== requestId))
-    setToast('Pengajuan berhasil dihapus')
+    if (!isAuthenticated) return
+    setQuickStart(true)
+    setSearchTerm('')
+    setActivePage('administrasi')
   }
 
   const handleNavigate = (pageId) => {
     if (pageId === 'dashboard' || pageId === 'help' || isAuthenticated) {
       setActivePage(pageId)
+      setQuickStart(false)
+      setSearchTerm('')
       setSidebarOpen(false)
       return
     }
@@ -263,7 +247,7 @@ function App() {
           <button className="icon-button mobile-menu" onClick={() => setSidebarOpen(true)}><Menu size={21} /></button>
           <div className="breadcrumb"><span>Ruang Monev</span><b>/</b><strong>{currentPageTitle}</strong></div>
           <div className="topbar-actions">
-            <div className="search-box"><Search size={17} /><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Cari nomor, perihal, atau pengaju..." aria-label="Cari nomor, perihal, atau nama pengaju" /></div>
+            <div className="search-box"><Search size={17} /><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Cari surat atau klasifikasi..." aria-label="Cari surat atau klasifikasi" /></div>
             <button className="icon-button theme-toggle" onClick={toggleTheme} title={isDarkMode ? 'Gunakan mode terang' : 'Gunakan mode gelap'} aria-label={isDarkMode ? 'Gunakan mode terang' : 'Gunakan mode gelap'}>{isDarkMode ? <Sun size={19} /> : <Moon size={19} />}</button>
             <div className="notification-wrap">
               <button className="icon-button notification-button" onClick={() => setShowNotifications(!showNotifications)}><Bell size={19} /><i /></button>
@@ -274,7 +258,9 @@ function App() {
         </header>
 
         {activePage === 'dashboard' && <Dashboard activities={recentActivities} onNew={openNewRequestModal} onNavigate={handleNavigate} isAuthenticated={isAuthenticated} onRefresh={refreshDashboardData} />}
-        {activePage === 'administrasi' && <Administration requests={requests} searchTerm={searchTerm} onNew={openNewRequestModal} onEdit={(request) => { setEditingRequest(request); setShowRequestModal(true) }} onDelete={handleDeleteRequest} />}
+        {activePage === 'administrasi' && <Administration requests={requests} setRequests={setRequests}
+          references={references} setReferences={setReferences} searchTerm={searchTerm}
+          clearSearch={() => setSearchTerm('')} quickStart={quickStart} notify={setToast} />}
         {activePage === 'mitra' && <PartnerMonitoring activities={activities} />}
         {activePage === 'kegiatan' && <ActivityMonitoring activities={activities} onActivitiesChange={setActivities} />}
         {activePage === 'anggaran' && <BudgetMonitoring />}
@@ -285,7 +271,6 @@ function App() {
         <footer className="app-footer">Dikembangkan oleh Marwan dengan ☕️ | Copyright © {new Date().getFullYear()}</footer>
       </main>
 
-      {showRequestModal && <RequestModal key={editingRequest?.id ?? 'new'} request={editingRequest} onClose={() => { setShowRequestModal(false); setEditingRequest(null) }} onSubmit={handleCreateRequest} />}
       {showLoginModal && <LoginModal onClose={() => { setShowLoginModal(false); setPendingPage(null) }} onLogin={handleLogin} />}
       {showAccessNotice && <AccessNotice onClose={() => setShowAccessNotice(false)} />}
       {toast && <div className="toast"><CheckCircle2 size={18} />{toast}<button onClick={() => setToast('')}><X size={15} /></button></div>}

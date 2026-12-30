@@ -198,6 +198,24 @@ button { border: 0; cursor: pointer; }
 .profile-trigger-wrap { position: relative; }
 .spj-panel .table-toolbar, .spj-panel .spj-actions { flex-wrap: wrap; align-items: center; gap: 12px; }
 .spj-tabs { flex-wrap: wrap; }
+.letters-page .activity-tabs, .letters-page .table-toolbar, .letters-page .table-toolbar > div { flex-wrap: wrap; gap: 8px; }
+.letters-page .panel-heading { margin: 24px 0 14px; }
+.letters-page .stat-card { text-align: left; }
+.letters-page .stat-card:is(:hover, :focus-visible) { border-color: var(--primary); background: var(--soft-primary); }
+.letters-page .table-panel { padding: 0; }
+.letters-page .button:disabled { opacity: .55; cursor: not-allowed; }
+.letter-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding: 15px 20px; border-bottom: 1px solid var(--line); }
+.letter-filters label { display: grid; gap: 6px; font-size: 11px; font-weight: 600; flex: 1 1 135px; min-width: 0; }
+.letter-filters :is(select,input) { min-width: 0; width: 100%; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 7px; padding: 8px; font-size: 11px; height: 35px; }
+.letter-filters .button { height: 35px; }
+.letters-page th, .letters-page td { padding: 14px 11px; }
+.letters-page .letter-id, .letters-page .letter-date { white-space: nowrap; }
+.letters-page .letter-id { font-weight: 700; color: var(--primary); }
+.letters-page td:not(.letter-id,.letter-date) { overflow-wrap: anywhere; }
+.letters-page .letter-subject { min-width: 140px; }
+.letters-page .row-actions { gap: 6px; }
+.dark-mode .letter-modal label { color: var(--ink); }
+.dark-mode .letter-modal, .dark-mode .letter-filters { color-scheme: dark; }
 .spj-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
 .spj-filters label { display: grid; gap: 6px; flex: 1 1 130px; min-width: 0; font-size: 11px; font-weight: 600; }
 .spj-filters label:nth-child(3) { flex-basis: 200px; }
