@@ -198,6 +198,11 @@ button { border: 0; cursor: pointer; }
 .profile-trigger-wrap { position: relative; }
 .spj-panel .table-toolbar, .spj-panel .spj-actions { flex-wrap: wrap; align-items: center; gap: 12px; }
 .spj-tabs { flex-wrap: wrap; }
+.spj-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
+.spj-filters label { display: grid; gap: 6px; flex: 1 1 130px; min-width: 0; font-size: 11px; font-weight: 600; }
+.spj-filters label:nth-child(3) { flex-basis: 200px; }
+.spj-filters select { width: 100%; min-width: 0; }
+.spj-filters .button { padding: 8px 12px; }
 .spj-tabs label { margin-left: auto; align-self: center; padding-bottom: 5px; font-size: 11px; color: var(--ink); }
 .spj-tabs select, .spj-panel select { color: var(--ink); background: #fff; padding: 7px; border: 1px solid var(--line); border-radius: 7px; font-size: 11px; }
 .spj-followup .panel-heading { gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }

@@ -17,6 +17,36 @@ const columns = [
 ]
 const collator = new Intl.Collator('id-ID', { numeric: true, sensitivity: 'base' })
 const pageSize = 5
+const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus',
+  'September', 'Oktober', 'November', 'Desember']
+const filterOptions = [
+  ['category', 'Kategori', categories], ['month', 'Bulan', months],
+  ['team', 'Tim', teams], ['status', 'Status', statuses],
+]
+const emptyFilters = { category: '', month: '', team: '', status: '' }
+
+export function createSampleSpj() {
+  const year = new Date().getFullYear()
+  const activities = ['Rapat koordinasi kantor', 'Survei sosial ekonomi', 'Survei produksi industri',
+    'Pemantauan harga pasar', 'Penyusunan PDRB', 'Pengolahan data survei']
+  const accounts = ['521211', '524111', '521213', '522191', '524111', '521219']
+  return Array.from({ length: 24 }, (_, i) => {
+    const month = Math.floor(i / 2)
+    const period = year + '-' + String(month + 1).padStart(2, '0')
+    const team = (month + (i % 2) * 3) % teams.length
+    const category = (i + Math.floor(month / 3)) % categories.length
+    const id = 'SPJ-' + String(i + 1).padStart(4, '0')
+    return {
+      id, kro: team === 0 ? 'EBA' : 'BMA', account: accounts[category],
+      category: categories[category], team: teams[team],
+      description: activities[team] + ' — ' + months[month],
+      date: period + (i % 2 ? '-16' : '-03'),
+      deadline: period + (i % 2 ? '-26' : '-13'),
+      status: statuses[(i + Math.floor(month / 2)) % statuses.length],
+      url: 'https://example.com/spj/' + id,
+    }
+  })
+}
 
 export function SpjMonitoring({ rows, setRows }) {
   const [tab, setTab] = useState('summary')
@@ -25,16 +55,26 @@ export function SpjMonitoring({ rows, setRows }) {
   const [draft, setDraft] = useState(null)
   const [sort, setSort] = useState({ key: 'date', direction: 'desc' })
   const [page, setPage] = useState(1)
+  const [filters, setFilters] = useState(emptyFilters)
+  function applyFilters(next) {
+    setFilters(next)
+    setPage(1)
+  }
   const years = new Set([String(currentYear), year, ...rows.map(row => yearOf(row.date))])
   const annualRows = rows.filter(row => yearOf(row.date) === year)
+  const filteredRows = annualRows.filter(row =>
+    (!filters.category || row.category === filters.category) &&
+    (!filters.month || months[Number(row.date.slice(5, 7)) - 1] === filters.month) &&
+    (!filters.team || row.team === filters.team) &&
+    (!filters.status || row.status === filters.status))
     .sort((a, b) => {
       const order = collator.compare(a[sort.key], b[sort.key])
       return sort.direction === 'asc' ? order : -order
     })
-  const pageCount = Math.max(1, Math.ceil(annualRows.length / pageSize))
+  const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize))
   const currentPage = Math.min(page, pageCount)
   const offset = (currentPage - 1) * pageSize
-  const visibleRows = annualRows.slice(offset, offset + pageSize)
+  const visibleRows = filteredRows.slice(offset, offset + pageSize)
 
   function handleSort(key) {
     setSort(previous => ({
@@ -47,7 +87,7 @@ export function SpjMonitoring({ rows, setRows }) {
     downloadExcel(
       `daftar-spj-${year}.xlsx`,
       columns.map(([, label]) => label),
-      annualRows.map(row => columns.map(([key]) => row[key])),
+      filteredRows.map(row => columns.map(([key]) => row[key])),
     )
   }
   function startAdding() {
@@ -96,16 +136,26 @@ export function SpjMonitoring({ rows, setRows }) {
         {[...years].sort().reverse().map(value => <option key={value}>{value}</option>)}
       </select></label>
     </div>
-    {tab === 'summary' ? <SpjSummary rows={annualRows} openList={() => setTab('list')} /> :
+    {tab === 'summary' ? <SpjSummary rows={annualRows} openList={() => { applyFilters(emptyFilters); setTab('list') }} /> :
       <section className="panel table-panel spj-panel">
         <div className="table-toolbar">
-          <strong>Daftar SPJ seluruh kegiatan ({annualRows.length})</strong>
+          <strong>Daftar SPJ seluruh kegiatan ({filteredRows.length} dari {annualRows.length})</strong>
           <div className="spj-actions">
-            <button className="button button-secondary" disabled={!annualRows.length} onClick={handleDownload}>
+            <button className="button button-secondary" disabled={!filteredRows.length} onClick={handleDownload}>
               <Download size={15} />Download Excel
             </button>
             <button className="button button-primary" onClick={startAdding}><Plus size={16} />Tambah SPJ</button>
           </div>
+        </div>
+        <div className="spj-filters">
+          {filterOptions.map(([key, label, options]) => <label key={key}>
+            {label}
+            <select value={filters[key]} onChange={event => applyFilters({ ...filters, [key]: event.target.value })}>
+              <option value="">Semua {label.toLowerCase()}</option>
+              {options.map(option => <option key={option}>{option}</option>)}
+            </select>
+          </label>)}
+          <button className="button button-secondary" onClick={() => applyFilters(emptyFilters)}>Reset filter</button>
         </div>
         <div className="table-scroll">
           <table aria-label={`Daftar SPJ tahun ${year}`}>
@@ -134,14 +184,15 @@ export function SpjMonitoring({ rows, setRows }) {
                     onClick={() => remove(row)}><Trash2 size={16} /></button>
                 </div></td>
               </tr>)}
-              {!annualRows.length && <tr><td colSpan={columns.length + 1} className="empty-state">
-                Belum ada SPJ untuk tahun {year}. Pilih Tambah SPJ untuk mencatat kegiatan.
+              {!filteredRows.length && <tr><td colSpan={columns.length + 1} className="empty-state">
+                {annualRows.length ? 'Tidak ada SPJ yang sesuai. Coba ubah atau reset filter.' :
+                  `Belum ada SPJ untuk tahun ${year}. Pilih Tambah SPJ untuk mencatat kegiatan.`}
               </td></tr>}
             </tbody>
           </table>
         </div>
         <div className="pagination">
-          <span aria-live="polite">Menampilkan {annualRows.length ? offset + 1 : 0}–{offset + visibleRows.length} dari {annualRows.length} SPJ</span>
+          <span aria-live="polite">Menampilkan {filteredRows.length ? offset + 1 : 0}–{offset + visibleRows.length} dari {filteredRows.length} SPJ</span>
           <div>
             <button className="button button-secondary" disabled={currentPage === 1}
               onClick={() => setPage(currentPage - 1)}>Sebelumnya</button>

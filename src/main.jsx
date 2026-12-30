@@ -40,7 +40,7 @@ import { ExpenseTable } from './components/ExpenseTable.jsx'
 import { ExpenseModal } from './components/ExpenseModal.jsx'
 import { BudgetLine } from './components/BudgetLine.jsx'
 import { StaffActivity } from './components/StaffActivity.jsx'
-import { SpjMonitoring } from './components/SpjMonitoring.jsx'
+import { SpjMonitoring, createSampleSpj } from './components/SpjMonitoring.jsx'
 import { TaskItem } from './components/TaskItem.jsx'
 import { StaffRow } from './components/StaffRow.jsx'
 import { StaffActivityModal } from './components/StaffActivityModal.jsx'
@@ -144,7 +144,7 @@ const helpMenus = [
 function App() {
   const [activePage, setActivePage] = useState('dashboard')
   // TODO FastAPI: Muat data SPJ melalui GET /api/spj setelah login.
-  const [spjRows, setSpjRows] = useState([])
+  const [spjRows, setSpjRows] = useState(createSampleSpj)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [showRequestModal, setShowRequestModal] = useState(false)
   const [editingRequest, setEditingRequest] = useState(null)
