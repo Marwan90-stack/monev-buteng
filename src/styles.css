@@ -258,4 +258,7 @@ button { border: 0; cursor: pointer; }
 .profile-details small, .profile-details strong { display: block; }
 .profile-details small { color: var(--muted); font-size: 9px; margin-bottom: 3px; }
 .profile-details strong { color: var(--ink); font-size: 11px; }
+.running-tasks { max-height: 245px; overflow-y: auto; overflow-wrap: anywhere; }
+.running-tasks .task-top { gap: 12px; }
+.running-tasks .task-top b { flex-shrink: 0; }
 .dark-mode .profile-popover { background: #162826; border-color: var(--line); box-shadow: 0 15px 40px #0008; }
