@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Activity, CheckCircle2, Clock3, Download, Edit3, ExternalLink, FileText, Plus, Trash2, X } from 'lucide-react'
-import { downloadExcel, SortableHeader } from './all.jsx'
+import { downloadExcel, SortableHeader, StatCard } from './all.jsx'
 import { PageIntro } from './PageIntro.jsx'
 
 const teams = ['Subbagian Umum', 'Fungsi Statistik Sosial', 'Fungsi Statistik Produksi',
@@ -136,7 +136,10 @@ export function SpjMonitoring({ rows, setRows }) {
         {[...years].sort().reverse().map(value => <option key={value}>{value}</option>)}
       </select></label>
     </div>
-    {tab === 'summary' ? <SpjSummary rows={annualRows} openList={() => { applyFilters(emptyFilters); setTab('list') }} /> :
+    {tab === 'summary' ? <SpjSummary rows={annualRows} openList={(status = '') => {
+      applyFilters({ ...emptyFilters, status })
+      setTab('list')
+    }} /> :
       <section className="panel table-panel spj-panel">
         <div className="table-toolbar">
           <strong>Daftar SPJ seluruh kegiatan ({filteredRows.length} dari {annualRows.length})</strong>
@@ -253,23 +256,23 @@ export function SpjSummary({ rows, openList }) {
     .sort((a, b) => a.deadline.localeCompare(b.deadline))
   const count = status => rows.filter(row => row.status === status).length
   const cards = [
-    ['Total SPJ', rows.length, FileText, 'teal'],
-    ['SPJ selesai', count('Selesai'), CheckCircle2, 'blue'],
-    ['SPJ sedang dikerjakan', count('Berjalan'), Activity, 'orange'],
-    ['SPJ belum mulai', count('Belum Mulai'), Clock3, 'violet'],
+    ['Total SPJ', '', FileText, 'teal'],
+    ['SPJ selesai', 'Selesai', CheckCircle2, 'blue'],
+    ['SPJ sedang dikerjakan', 'Berjalan', Activity, 'orange'],
+    ['SPJ belum mulai', 'Belum Mulai', Clock3, 'violet'],
   ]
 
   return <>
-    <div className="activity-summary-grid">
-      {cards.map(([label, total, Icon, tone]) => <div className="activity-summary-card" key={label}>
-        <div className={`stat-icon ${tone}`}><Icon size={19} /></div>
-        <span>{label}</span><strong>{total}</strong>
-      </div>)}
+    <div className="stats-grid">
+      {cards.map(([label, status, icon, tone]) => <StatCard key={label}
+        label={label} icon={icon} tone={tone} value={status ? count(status) : rows.length}
+        delta="Lihat SPJ" note="↗" onClick={() => openList(status)}
+      />)}
     </div>
     <section className="panel spj-followup">
       <div className="panel-heading">
         <h2>SPJ berjalan dan perlu tindak lanjut</h2>
-        <button className="text-button" onClick={openList}>Lihat daftar SPJ</button>
+        <button className="text-button" onClick={() => openList()}>Lihat daftar SPJ</button>
       </div>
       {!followUp.length && <div className="empty-state">{rows.length
         ? 'Tidak ada SPJ yang sedang berjalan atau perlu ditindaklanjuti.'

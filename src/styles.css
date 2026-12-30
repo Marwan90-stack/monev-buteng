@@ -202,8 +202,8 @@ button { border: 0; cursor: pointer; }
 .spj-tabs { flex-wrap: wrap; }
 .letters-page .activity-tabs, .letters-page .table-toolbar, .letters-page .table-toolbar > div { flex-wrap: wrap; gap: 8px; }
 .letters-page .panel-heading { margin: 24px 0 14px; }
-.letters-page .stat-card { text-align: left; }
-.letters-page .stat-card:is(:hover, :focus-visible) { border-color: var(--primary); background: var(--soft-primary); }
+.stats-grid button.stat-card { text-align: left; }
+.stats-grid button.stat-card:is(:hover, :focus-visible) { border-color: var(--primary); background: var(--soft-primary); }
 .letters-page .table-panel { padding: 0; }
 .letters-page .button:disabled { opacity: .55; cursor: not-allowed; }
 .letter-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding: 15px 20px; border-bottom: 1px solid var(--line); }
