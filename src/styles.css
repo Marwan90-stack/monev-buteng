@@ -84,7 +84,9 @@ button { border: 0; cursor: pointer; }
 .budget-tab.active { color: var(--primary); border-bottom-color: var(--primary); font-weight: 700; }
 .budget-tab b { margin-left: 4px; font-size: 9px; opacity: .65; }
 .expense-table-panel { padding: 0; }
-.expense-table-panel .table-toolbar { padding: 16px 20px; }
+.expense-table-panel .table-toolbar { padding: 16px 20px; gap: 12px; flex-wrap: wrap; }
+.expense-table-panel .table-toolbar > div { flex-wrap: wrap; gap: 8px; }
+.expense-actions .button:disabled { opacity: .5; cursor: not-allowed; }
 .expense-table-panel .table-toolbar .button { padding: 8px 11px; }
 .activity-tabs { display: flex; gap: 5px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
 .activity-tab { background: transparent; color: #94a1a3; padding: 10px 15px 12px; font-size: 11px; border-bottom: 2px solid transparent; }
@@ -207,6 +209,7 @@ button { border: 0; cursor: pointer; }
 .letter-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; padding: 15px 20px; border-bottom: 1px solid var(--line); }
 .letter-filters label { display: grid; gap: 6px; font-size: 11px; font-weight: 600; flex: 1 1 135px; min-width: 0; }
 .letter-filters :is(select,input) { min-width: 0; width: 100%; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 7px; padding: 8px; font-size: 11px; height: 35px; }
+.expense-filters label { flex-basis: 165px; }
 .letter-filters .button { height: 35px; }
 .letters-page th, .letters-page td { padding: 14px 11px; }
 .letters-page .letter-id, .letters-page .letter-date { white-space: nowrap; }

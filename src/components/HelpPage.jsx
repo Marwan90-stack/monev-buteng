@@ -63,6 +63,7 @@ const guides = [
       [Plus, 'Catat pagu per RO', 'Buka Pagu per RO dan pilih Tambah data. Masukkan kode RO, program, nama RO, dan total pagu dalam rupiah.'],
       [Wallet, 'Rekam belanja baru', 'Di Daftar belanja, pilih Rekam belanja baru. Isi tanggal, uraian, kategori, program, RO, pelaksana atau vendor, dan nilai. Pilihan RO berasal dari tabel pagu.'],
       [Filter, 'Bedakan sumber dana dan metode', 'Pilih UP, TUP, LS, atau LS Bendahara sebagai sumber dana. Pilih Tunai, KKP, atau CMS sebagai metode pembayaran.'],
+      [Download, 'Cari dan unduh belanja', 'Saring berdasarkan tanggal, uraian, kategori, atau pelaksana. Total mengikuti hasil filter. Download Excel menyimpan semua halaman sesuai filter dan urutan tabel. Pilih Reset filter untuk melihat seluruh belanja.'],
       [Edit3, 'Edit atau hapus', 'Gunakan kolom Aksi di Daftar belanja atau Pagu per RO. Setelah menyimpan atau menghapus, periksa kembali total di atas tabel.'],
     ],
   },
