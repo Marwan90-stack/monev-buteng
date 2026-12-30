@@ -15,6 +15,5 @@
     "react-dom": "latest",
     "lucide-react": "latest"
   },
-  "devDependencies": {},
-  "homepage": "https://marwan90-stack.github.io/monev-buteng/" //untuk deploy ke github pages
+  "devDependencies": {}
 }
