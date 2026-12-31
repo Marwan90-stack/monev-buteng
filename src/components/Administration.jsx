@@ -74,8 +74,9 @@ export function Administration({ requests, setRequests, references, setReference
     const highest = source.reduce((max, row) => Math.max(max, Number(row.id.match(/\d+$/)?.[0] ?? 0)), 0)
     const id = (isReference ? 'REF-' : 'REQ-') + String(highest + 1).padStart(4, '0')
     if (isReference) return { id }
-    const sequence = rows.reduce((max, row) => Math.max(max, Number(row.sequence)), 0) + 1
-    return { id, sequence, kind: tab === 'decisions' ? decision : filters.kind || letterTypes[0] }
+    if (tab === 'letters') return { id, kind: filters.kind || letterTypes[0] }
+    const sequence = groups.decisions.reduce((max, row) => Math.max(max, Number(row.sequence) || 0), 0) + 1
+    return { id, sequence, kind: decision }
   }
 
   function save(row) {
@@ -194,7 +195,7 @@ export function Administration({ requests, setRequests, references, setReference
       </PaginatedTable>
     </section>}
     {dialog && <RequestModal section={showAll ? (dialog.row.kind === decision ? 'decisions' : 'letters') : tab}
-      draft={dialog.row ?? newRow()} editing={dialog.editing} references={references}
+      draft={dialog.row ?? newRow()} editing={dialog.editing} references={references} letters={groups.letters}
       onClose={() => setDialog(null)} onSave={save} />}
   </div>
 }

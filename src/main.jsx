@@ -65,7 +65,7 @@ const navItems = [
 // Data dummy untuk aktivitas terbaru. Data ini hanya untuk demo dan akan diganti dengan API FastAPI saat backend siap.
 // TODO API FastAPI: Ganti data lokal ini dengan GET /api/dashboard/activities agar daftar aktivitas terbaru selalu menampilkan data terbaru dari server.
 const recentActivities = [
-  { type: 'surat', title: 'Pengajuan surat keluar baru', desc: 'Bagian Umum · SK/OUT/2024/019', time: '12 menit lalu', tone: 'purple' },
+  { type: 'surat', title: 'Pengajuan surat keluar baru', desc: 'Bagian Umum · B-01/81010/KP.650/2026', time: '12 menit lalu', tone: 'purple' },
   { type: 'mitra', title: 'Laporan mitra diperbarui', desc: 'PT Nusantara Data · Proyek Satu Data', time: '1 jam lalu', tone: 'orange' },
   { type: 'budget', title: 'Realisasi anggaran dicatat', desc: 'Kegiatan Rapat Koordinasi', time: '3 jam lalu', tone: 'green' },
   { type: 'staff', title: 'Dina menyelesaikan tugas', desc: 'Rekap evaluasi mingguan', time: 'Kemarin, 16:40', tone: 'blue' },
@@ -74,9 +74,9 @@ const recentActivities = [
 // Data dummy untuk pengajuan surat, mitra, belanja, dan kegiatan rutin. Data ini hanya untuk demo dan akan diganti dengan API FastAPI saat backend siap.
 // TODO API FastAPI: Ganti data lokal ini dengan GET /api/administrasi/requests agar tabel selalu menampilkan data terbaru dari server.
 const initialRequests = [
-  { id: 'REQ-0001', sequence: 19, number: 'SK/OUT/2024/019', subject: 'Undangan Rapat Koordinasi Triwulan IV', kind: 'Surat Keluar', requester: 'Budi Santoso', date: '2024-12-18', status: 'Menunggu persetujuan' },
+  { id: 'REQ-0001', sequence: 1, classification: 'B', archiveCode: 'KP.650', number: 'B-01/81010/KP.650/2026', subject: 'Undangan Rapat Koordinasi Triwulan IV', kind: 'Surat Keluar', requester: 'Budi Santoso', date: '2026-12-16', status: 'Menunggu persetujuan' },
   { id: 'REQ-0002', sequence: 88, number: 'SK/2024/088', subject: 'Penetapan Tim Pelaksana Kegiatan', kind: 'Surat Keputusan', requester: 'Siti Aminah', date: '2024-12-17', status: 'Disetujui' },
-  { id: 'REQ-0003', sequence: 112, number: 'ST/2024/112', subject: 'Perjalanan Dinas Monitoring Mitra', kind: 'Surat Tugas', requester: 'Rudi Hartono', date: '2024-12-16', status: 'Menunggu persetujuan' },
+  { id: 'REQ-0003', sequence: 2, classification: 'B', archiveCode: 'KP.650', number: 'B-02/81010/KP.650/2026', subject: 'Perjalanan Dinas Monitoring Mitra', kind: 'Surat Tugas', requester: 'Rudi Hartono', date: '2026-12-18', status: 'Menunggu persetujuan' },
 ]
 
 // TODO API FastAPI: Ganti data lokal ini dengan GET /api/administrasi/partners agar tabel selalu menampilkan data terbaru dari server.
@@ -143,7 +143,9 @@ function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [quickStart, setQuickStart] = useState(false)
   // TODO FastAPI: Muat daftar klasifikasi melalui GET /api/administrasi/references.
-  const [references, setReferences] = useState([])
+  const [references, setReferences] = useState([
+    { id: 'REF-0001', code: 'KP.650', security: 'Biasa', name: 'Contoh klasifikasi KP.650' },
+  ])
   const [showNotifications, setShowNotifications] = useState(false)
   const [showProfile, setShowProfile] = useState(false)
   const [searchTerm, setSearchTerm] = useState('')

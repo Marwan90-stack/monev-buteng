@@ -1,10 +1,17 @@
+import { useState } from 'react'
 import { X } from 'lucide-react'
 import { decision, letterTypes, sections } from './letterFields.js'
 import { localDate } from './staffData.js'
 
-export function RequestModal({ section, draft, editing, references = [], onClose, onSave }) {
+const letterOrder = ['classification', 'archiveCode', 'sequence', 'kind', 'number', 'date', 'subject', 'requester', 'documentUrl']
+const letterFields = letterOrder.map(key => sections.letters.fields.find(field => field[0] === key))
+
+export function RequestModal({ section, draft, editing, references = [], letters = [], onClose, onSave }) {
   const { fields, add, unit } = sections[section]
-  const numberPlaceholder = section === 'letters' ? 'Contoh: B-01/81010/KP.650/2026' : 'Contoh: 1/TAHUN 2026'
+  const isLetter = section === 'letters'
+  const isDecision = section === 'decisions'
+  const year = new Date().getFullYear()
+  const numberPlaceholder = isLetter ? `Contoh: B-01/81010/KP.650/${year}` : `Contoh: 1/TAHUN ${year}`
   const codes = [...new Set(references.map(ref => String(ref.code ?? '').trim()).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, 'id-ID', { numeric: true }))
   const options = {
@@ -13,6 +20,39 @@ export function RequestModal({ section, draft, editing, references = [], onClose
     archiveCode: codes.map(code => [code, code]),
   }
   const previousCode = draft.archiveCode && !codes.includes(draft.archiveCode) ? draft.archiveCode : ''
+  const [classification, setClassification] = useState(draft.classification ?? '')
+  const [archiveCode, setArchiveCode] = useState(previousCode ? '' : draft.archiveCode ?? '')
+  const [sequenceOverride, setSequenceOverride] = useState(draft.sequence ?? null)
+  const [numberOverride, setNumberOverride] = useState(draft.number ?? null)
+  const ready = isDecision || (isLetter && classification && archiveCode)
+  // TODO FastAPI: Validasi nomor urut per pasangan klasifikasi dan kode arsip saat menyimpan.
+  const recommended = isDecision ? draft.sequence : ready ? letters.reduce((max, row) =>
+    row.classification === classification && row.archiveCode === archiveCode && row.id !== draft.id
+      ? Math.max(max, Number(row.sequence) || 0) : max, 0) + 1 : ''
+  const sequence = sequenceOverride ?? recommended
+  const validSequence = Number.isInteger(Number(sequence)) && Number(sequence) > 0
+  const suggestedNumber = !ready || !validSequence ? '' : isDecision
+    ? `${Number(sequence)}/TAHUN ${year}`
+    : `${classification}-${String(Number(sequence)).padStart(2, '0')}/81010/${archiveCode}/${year}`
+
+  function selectProps(key) {
+    if (key === 'kind') return { defaultValue: draft.kind ?? letterTypes[0] }
+    return {
+      value: key === 'classification' ? classification : archiveCode,
+      onChange(event) {
+        const value = event.target.value
+        if (key === 'classification') setClassification(value)
+        else setArchiveCode(value)
+        if (!editing) setSequenceOverride(null)
+      },
+    }
+  }
+
+  function inputProps(key, type) {
+    if (key === 'sequence') return { value: sequence, onChange: e => setSequenceOverride(e.target.value) }
+    if (key === 'number') return { value: numberOverride ?? suggestedNumber, onChange: e => setNumberOverride(e.target.value) }
+    return { defaultValue: draft[key] ?? (type === 'date' ? localDate() : '') }
+  }
 
   function submit(event) {
     event.preventDefault()
@@ -43,11 +83,11 @@ export function RequestModal({ section, draft, editing, references = [], onClose
         : 'Link lokasi surat bisa ditambahkan melalui Edit setelah dokumen selesai.'}</p>
       <form onSubmit={submit}>
         <label>ID<input readOnly value={draft.id} /></label>
-        {fields.map(([key, label, type = 'text'], index) => <label key={key}>
+        {(isLetter ? letterFields : fields).map(([key, label, type = 'text'], index) => <label key={key}>
           <span className="field-label">{label}{type === 'url' && ' (opsional)'}</span>
           {type === 'select'
             ? <>
-              <select name={key} defaultValue={draft[key] ?? (key === 'kind' ? letterTypes[0] : '')}
+              <select name={key} autoFocus={index === 0} {...selectProps(key)}
                 disabled={!options[key].length} required={options[key].length > 0}>
                 {key !== 'kind' && <option value="">{options[key].length ? 'Pilih ' + label.toLowerCase() : 'Belum ada kode arsip'}</option>}
                 {options[key].map(([value, text]) => <option key={value} value={value}>{text}</option>)}
@@ -60,8 +100,15 @@ export function RequestModal({ section, draft, editing, references = [], onClose
                 title={type === 'url' ? 'Gunakan tautan yang diawali https:// atau http://' : undefined}
                 min={type === 'number' ? 1 : undefined}
                 pattern={type === 'url' ? 'https?://.+' : type === 'text' ? '.*\\S.*' : undefined}
-                defaultValue={draft[key] ?? (type === 'date' ? localDate() : '')} />}
+                {...inputProps(key, type)} />}
+          {key === 'sequence' && !editing && <small aria-live="polite">
+            {ready ? 'Rekomendasi nomor urut: ' + recommended : 'Pilih klasifikasi dan kode arsip untuk mendapatkan rekomendasi.'}
+          </small>}
         </label>)}
+        {suggestedNumber && numberOverride != null && numberOverride !== suggestedNumber &&
+          <button type="button" className="text-button" onClick={() => setNumberOverride(null)}>
+            Gunakan rekomendasi: {suggestedNumber}
+          </button>}
         <div className="modal-actions">
           <button type="button" className="button button-secondary" onClick={onClose}>Batal</button>
           <button className="button button-primary" type="submit">{editing ? 'Simpan perubahan' : 'Simpan'}</button>
