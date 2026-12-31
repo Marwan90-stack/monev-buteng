@@ -92,8 +92,9 @@ export function Dashboard({ routineActivities, staffLogs, expenses, roBudgets, p
         delta={formatRupiah(totalRealization)} tone="blue" />
     </section>
     <section className="content-grid dashboard-grid">
-      <CompletionChart dates={routineActivities.filter(row => row.status === 'Selesai')
-        .map(row => toDateInputValue(row.end))} onReport={() => onNavigate('kegiatan')} />
+      <CompletionChart activities={routineActivities.map(row => ({
+        end: toDateInputValue(row.end), status: row.status,
+      }))} onReport={() => onNavigate('kegiatan')} />
       <div className="panel quick-panel"><PanelHeading title="Aksi cepat" /><p className="panel-intro">Selesaikan pekerjaan rutin lebih cepat.</p><QuickAction icon={FilePlus2} title="Ajukan nomor surat" desc="Surat keluar, SK, atau ST" onClick={onNew} disabled={!isAuthenticated} /><QuickAction icon={Users} title="Catat aktivitas pegawai" desc="Tambah kegiatan hari ini" onClick={() => onNavigate('pegawai')} disabled={!isAuthenticated} /><QuickAction icon={Wallet} title="Input realisasi anggaran" desc="Catat penggunaan terbaru" onClick={() => onNavigate('anggaran')} disabled={!isAuthenticated} /></div>
     </section>
     <AssignmentCalendar assignments={activePartners.map(row => ({

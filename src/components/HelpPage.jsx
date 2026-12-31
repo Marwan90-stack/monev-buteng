@@ -11,7 +11,7 @@ const guides = [
     title: 'Ringkasan', icon: LayoutDashboard, tone: 'teal', access: 'Semua pengguna',
     purpose: 'Lihat gambaran pekerjaan kantor, anggaran, aktivitas terbaru, dan pekerjaan yang perlu perhatian.',
     steps: [
-      [Search, 'Baca grafik', 'Arahkan kursor ke batang grafik Progres pekerjaan kantor untuk melihat jumlah kegiatan selesai pada bulan tersebut.'],
+      [Search, 'Baca grafik', 'Pilih tahun dan sorot batang grafik untuk melihat jumlah kegiatan per status. Setiap kegiatan dihitung sekali pada bulan akhir periodenya.'],
       [CalendarRange, 'Kalender penugasan', 'Sorot atau ketuk tanggal berwarna untuk melihat nama petugas berstatus Berjalan dari tanggal mulai hingga tenggat. Gunakan panah untuk berpindah bulan dan Hari ini untuk kembali ke bulan berjalan.'],
       [ArrowUpRight, 'Gunakan Aksi cepat', 'Setelah login, pilih Ajukan nomor surat untuk membuka form surat. Dua pintasan lainnya membuka Aktivitas Pegawai dan Penggunaan Anggaran.'],
       [Edit3, 'Ubah atau hapus data', 'Buka tabel di menu asal. Kartu Ringkasan hanya menampilkan informasi.'],

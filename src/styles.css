@@ -17,9 +17,15 @@ button { border: 0; cursor: pointer; }
 .main-content > .page-wrap { width: 100%; margin-block: 0; }
 .app-footer { margin-top: auto; padding: 16px; border-top: 1px solid var(--line); color: var(--muted); text-align: center; font-size: 11px; }
 .progress-panel .bar { position: relative; }
+.completion-legend { display: flex; gap: 6px 14px; flex-wrap: wrap; margin-top: 12px; color: var(--ink); font-size: 10px; }
+.completion-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.completion-legend i { width: 7px; height: 7px; border-radius: 50%; }
+.progress-panel .completion-bar { display: flex; flex-direction: column-reverse; }
+.completion-bar i:last-of-type { border-radius: 4px 4px 0 0; }
+.completion-bar .progress-tooltip span { display: block; margin-top: 3px; font-weight: 400; }
 .chart-year { padding: 6px 9px; font: inherit; font-size: 12px; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 8px; }
 .dark-mode .chart-year { color-scheme: dark; }
-.progress-panel .bar-col:is(:hover, :focus-visible) .bar { background: var(--primary); }
+.progress-panel .bar-col:is(:hover, :focus-visible) .bar { filter: brightness(1.08); z-index: 1; }
 .progress-tooltip {
   display: none;
   position: absolute;
