@@ -177,7 +177,7 @@ export function Administration({ requests, setRequests, references, setReference
                   ? /^https?:\/\//i.test(row.documentUrl)
                     ? <a className="evidence-link" href={row.documentUrl} target="_blank" rel="noopener noreferrer">Buka surat</a>
                     : 'Belum ada'
-                  : key === 'date' ? dateFormat.format(new Date(row.date + 'T00:00:00')) : row[key]}
+                  : key === 'date' ? dateFormat.format(new Date(row.date + 'T00:00:00')) : row[key] || '—'}
               </td>)}
               <td><div className="row-actions">
                 <button className="more-button" title="Edit" aria-label={'Edit ' + row.id}
@@ -194,7 +194,7 @@ export function Administration({ requests, setRequests, references, setReference
       </PaginatedTable>
     </section>}
     {dialog && <RequestModal section={showAll ? (dialog.row.kind === decision ? 'decisions' : 'letters') : tab}
-      draft={dialog.row ?? newRow()} editing={dialog.editing}
+      draft={dialog.row ?? newRow()} editing={dialog.editing} references={references}
       onClose={() => setDialog(null)} onSave={save} />}
   </div>
 }

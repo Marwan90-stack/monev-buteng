@@ -30,7 +30,7 @@ const guides = [
     title: 'Administrasi Surat', icon: FileText, tone: 'blue',
     purpose: 'Klik kartu di Ringkasan untuk melihat usulan berdasarkan jenisnya. ID dibuat otomatis dan berbeda dari nomor urut serta nomor surat.',
     steps: [
-      [Plus, sections.letters.title, `Pilih ${sections.letters.add}, lalu pilih jenis surat (${letterTypes.join(', ')}). Periksa nomor urut, isi nomor surat, tanggal, perihal, dan nama pengusul.`],
+      [Plus, sections.letters.title, `Pilih ${sections.letters.add}, lalu pilih jenis surat (${letterTypes.join(', ')}). Pilih klasifikasi T (Tertutup) atau B (Biasa) dan kode arsip dari tab Referensi. Periksa nomor urut, isi nomor surat, tanggal, perihal, dan nama pengusul.`],
       [FileCheck2, sections.decisions.title, 'Pilih Usul SK. Periksa nomor urut, lalu isi tanggal surat, nomor surat, perihal, dan nama pengusul. Contoh nomor SK adalah 1/TAHUN 2026.'],
       [Edit3, 'Link lokasi surat', 'Usulan surat dan SK bisa disimpan tanpa link. Setelah dokumen selesai, pilih Edit, tempel tautan, lalu simpan perubahan. Klik Buka surat untuk melihat dokumen.'],
       [Search, 'Referensi', 'Pilih Tambah Referensi untuk mencatat kode, klasifikasi keamanan, dan nama klasifikasi. Cari berdasarkan kode, nama, atau tingkat keamanan.'],

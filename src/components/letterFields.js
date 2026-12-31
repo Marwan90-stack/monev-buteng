@@ -5,6 +5,7 @@ export const sections = {
     title: 'Usulan Surat', add: 'Usul Surat Keluar', unit: 'surat',
     fields: [
       ['sequence', 'Nomor urut', 'number'], ['kind', 'Jenis surat', 'select'],
+      ['classification', 'Klasifikasi', 'select'], ['archiveCode', 'Kode arsip', 'select'],
       ['number', 'Nomor surat'], ['date', 'Tanggal', 'date'],
       ['subject', 'Perihal'], ['requester', 'Nama pengusul'],
       ['documentUrl', 'Link lokasi surat', 'url'],
