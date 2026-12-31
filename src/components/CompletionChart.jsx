@@ -4,9 +4,9 @@ import { ArrowUpRight } from 'lucide-react'
 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
 
 const statuses = [
-  { label: 'Selesai', color: 'var(--primary)' },
-  { label: 'Berjalan', color: 'var(--orange)' },
-  { label: 'Belum Mulai', color: '#a4b7c1' },
+  { label: 'Selesai', color: 'var(--activity-completed)' },
+  { label: 'Berjalan', color: 'var(--activity-running)' },
+  { label: 'Belum Mulai', color: 'var(--activity-upcoming)' },
 ]
 
 export function CompletionChart({ activities, onReport }) {

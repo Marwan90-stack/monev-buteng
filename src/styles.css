@@ -116,8 +116,30 @@ button { border: 0; cursor: pointer; }
 .activity-progress-row > b { color: var(--primary); font-size: 10px; text-align: right; }
 .yearly-progress { text-align: center; }
 .yearly-progress .panel-heading { text-align: left; }
-.yearly-donut { width: 115px; height: 115px; margin: 20px auto 13px; border-radius: 50%; border: 12px solid #dcefe9; border-top-color: var(--primary); border-right-color: #72c5b0; display: grid; place-content: center; transform: rotate(25deg); }
-.yearly-donut strong, .yearly-donut small { display: block; transform: rotate(-25deg); }
+.yearly-progress, .progress-panel {
+  --activity-completed: #106258;
+  --activity-running: #72c5b0;
+  --activity-upcoming: #dcefe9;
+}
+.dark-mode :is(.yearly-progress, .progress-panel) {
+  --activity-completed: #72d0b7;
+  --activity-running: #399684;
+  --activity-upcoming: #315954;
+}
+.yearly-legend .completed-dot { background: var(--activity-completed); }
+.yearly-legend .running-dot { background: var(--activity-running); }
+.yearly-legend .upcoming-dot { background: var(--activity-upcoming); }
+.yearly-donut { position: relative; width: 115px; height: 115px; margin: 20px auto 13px; display: grid; place-content: center; }
+.yearly-donut::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--activity-completed) 0 var(--completed-end),
+    var(--activity-running) var(--completed-end) var(--running-end),
+    var(--chart-empty) var(--running-end) 100%);
+  mask: radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px));
+}
 .yearly-donut strong { font-family: 'Plus Jakarta Sans'; font-size: 22px; }
 .yearly-donut small { color: #8fa09f; font-size: 9px; }
 .yearly-progress > p { color: #8c9b9c; font-size: 10px; line-height: 1.6; margin: 0 auto 17px; max-width: 220px; }
