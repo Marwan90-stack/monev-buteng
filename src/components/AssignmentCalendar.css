@@ -1,0 +1,93 @@
+.assignment-calendar {
+  margin-top: 18px;
+  --duty-low: #dbf4ed;
+  --duty-high: #07594e;
+  --duty-light-text: #072c26;
+  --duty-dark-text: #fff;
+}
+.dark-mode .assignment-calendar {
+  --duty-low: #214d45;
+  --duty-high: #72d0b7;
+  --duty-light-text: #fff;
+  --duty-dark-text: #061f1a;
+}
+.calendar-scale {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink);
+  margin-right: auto;
+}
+.calendar-scale i {
+  width: 90px;
+  height: 9px;
+  border-radius: 6px;
+  background: linear-gradient(to right, var(--duty-low), var(--duty-high));
+}
+.assignment-calendar .panel-heading, .calendar-controls, .calendar-hint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.calendar-controls strong { min-width: 105px; text-align: center; font-size: 12px; }
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin: 16px 0 12px;
+  text-align: center;
+  font-size: 12px;
+}
+.calendar-grid > strong, .calendar-hint { color: var(--muted); font-size: 11px; }
+.calendar-grid > strong { padding-bottom: 5px; }
+.calendar-cell {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: 36px;
+  background: color-mix(in srgb, var(--line) 30%, transparent);
+  border-radius: 7px;
+  color: var(--ink);
+}
+.calendar-cell[aria-current] { outline: 2px solid var(--primary); }
+.calendar-duty {
+  position: relative;
+  height: 100%;
+  background: color-mix(in srgb, var(--duty-high) calc(var(--density) * 100%), var(--duty-low));
+  color: var(--duty-light-text);
+  border: 0;
+  border-radius: inherit;
+  font-size: inherit;
+  font-weight: 700;
+}
+.calendar-duty small {
+  position: absolute;
+  top: 3px;
+  right: 4px;
+  font-size: 9px;
+}
+.calendar-duty[data-dense="true"] { color: var(--duty-dark-text); }
+.calendar-duty:is(:hover, :focus-visible) { outline: 2px solid var(--primary); outline-offset: 1px; }
+.calendar-popup {
+  position: absolute;
+  bottom: 100%;
+  z-index: 5;
+  width: min(220px, 48vw);
+  max-height: min(210px, 40vh);
+  overflow: auto;
+  padding: 12px 14px;
+  color: #fff;
+  background: #173e39;
+  border: 1px solid #42736b;
+  border-radius: 9px;
+  box-shadow: 0 6px 20px #12332e33;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.calendar-popup ul { padding-left: 16px; margin: 6px 0 0; line-height: 1.65; }
+@media (max-width: 520px) {
+  .calendar-grid { gap: 4px; }
+  .calendar-duty { padding: 8px 0 0; }
+  .calendar-duty small { top: 1px; right: 3px; font-size: 8px; }
+}

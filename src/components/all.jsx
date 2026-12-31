@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { attendance, employees, existingLocation, localDate } from './staffData.js'
 import { activityProgress } from './activityProgress.js'
 import { CompletionChart } from './CompletionChart.jsx'
+import { AssignmentCalendar } from './AssignmentCalendar.jsx'
 import { PaginatedTable } from './PaginatedTable.jsx'
 import {
   Activity, ArrowDown, ArrowUp, ArrowUpDown, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays, ChevronDown, ClipboardCheck,
@@ -76,6 +77,7 @@ export function Dashboard({ routineActivities, staffLogs, expenses, roBudgets, p
   const today = localDate()
   const loggedIds = new Set(staffLogs.filter(log => log.date === today).map(log => log.employeeId))
   const loggedCount = employees.filter(employee => loggedIds.has(employee.id)).length
+  const activePartners = partnerList.filter(isRunning)
   const { totalRealization, percent } = budgetTotals(expenses, roBudgets)
   return <div className="page-wrap">
     <section className="welcome-row"><div><p className="eyebrow">{currentDateLabel()}</p><h1>Selamat Datang, Marwan <span>👋</span></h1><p className="subheading">Ringkasan pekerjaan kantor.</p></div><div className="welcome-actions"><button className="button button-secondary" onClick={onRefresh}><Activity size={17} />Perbarui data</button></div></section>
@@ -84,7 +86,7 @@ export function Dashboard({ routineActivities, staffLogs, expenses, roBudgets, p
         delta="Kegiatan" note="sedang berjalan" tone="teal" />
       <StatCard icon={Users} label="Pegawai mengisi aktivitas" value={loggedCount + ' / ' + employees.length}
         delta="Hari ini" note="· dari total pegawai" tone="orange" />
-      <StatCard icon={Handshake} label="Petugas sedang bertugas" value={partnerList.filter(isRunning).length}
+      <StatCard icon={Handshake} label="Petugas sedang bertugas" value={activePartners.length}
         delta={partnerList.length} note="petugas terdaftar" tone="violet" />
       <StatCard icon={Wallet} label="Realisasi anggaran" value={percent + '%'}
         delta={formatRupiah(totalRealization)} tone="blue" />
@@ -94,6 +96,9 @@ export function Dashboard({ routineActivities, staffLogs, expenses, roBudgets, p
         .map(row => toDateInputValue(row.end))} onReport={() => onNavigate('kegiatan')} />
       <div className="panel quick-panel"><PanelHeading title="Aksi cepat" /><p className="panel-intro">Selesaikan pekerjaan rutin lebih cepat.</p><QuickAction icon={FilePlus2} title="Ajukan nomor surat" desc="Surat keluar, SK, atau ST" onClick={onNew} disabled={!isAuthenticated} /><QuickAction icon={Users} title="Catat aktivitas pegawai" desc="Tambah kegiatan hari ini" onClick={() => onNavigate('pegawai')} disabled={!isAuthenticated} /><QuickAction icon={Wallet} title="Input realisasi anggaran" desc="Catat penggunaan terbaru" onClick={() => onNavigate('anggaran')} disabled={!isAuthenticated} /></div>
     </section>
+    <AssignmentCalendar assignments={activePartners.map(row => ({
+      name: row.name.trim(), start: toDateInputValue(row.start), due: toDateInputValue(row.due),
+    }))} />
     <section className="content-grid bottom-grid"><div className="panel activity-panel"><PanelHeading title="Aktivitas terbaru" action="Lihat semua" />{activities.map((item, index) => <ActivityRow key={index} {...item} />)}</div><div className="panel attention-panel"><PanelHeading title="Perlu perhatian" /><div className="attention-box red"><div className="attention-icon"><AlertCircle size={18} /></div><div><strong>{spjFollowUpCount} SPJ perlu tindak lanjut</strong><p>{spjFollowUpCount ? "Periksa di Monitoring SPJ tahun ini" : "Tidak ada tindak lanjut untuk tahun ini"}</p></div><ArrowUpRight size={16} /></div><div className="attention-box yellow"><div className="attention-icon"><Clock3 size={18} /></div><div><strong>{countUpcomingPartners(partnerList)} petugas mendekati tenggat</strong><p>Dalam 7 hari ke depan</p></div><ArrowUpRight size={16} /></div><div className="tip-box"><Sparkles size={17} /><p><strong>Tips hari ini</strong><br />Perbarui progres pekerjaan setiap sore agar laporan selalu akurat.</p></div></div></section>
   </div>
 }

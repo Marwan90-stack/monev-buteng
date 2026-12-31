@@ -81,11 +81,11 @@ const initialRequests = [
 
 // TODO API FastAPI: Ganti data lokal ini dengan GET /api/administrasi/partners agar tabel selalu menampilkan data terbaru dari server.
 const allPartners = [
-  { name: 'PT Nusantara Data', project: 'Pengembangan Sistem Informasi', person: 'Andi Wijaya', team: 'Subbagian Umum', start: '02 Des 2024', target: 100, actual: 78, status: 'Berjalan', due: '28 Des 2024', color: 'teal' },
-  { name: 'CV Bina Karya', project: 'Pemeliharaan Infrastruktur', person: 'Maya Putri', team: 'Fungsi Statistik Produksi', start: '18 Nov 2024', target: 100, actual: 54, status: 'Berjalan', due: '14 Jan 2025', color: 'violet' },
-  { name: 'PT Solusi Mandiri', project: 'Konsultansi Evaluasi', person: 'Fajar Nugroho', team: 'Fungsi Statistik Distribusi', start: '01 Des 2024', target: 100, actual: 100, status: 'Selesai', due: '20 Des 2024', color: 'blue' },
-  { name: 'CV Arunika Jaya', project: 'Penyediaan Alat Tulis Kantor', person: 'Nadia Safitri', team: 'Fungi Statistik Sosial', start: '12 Des 2024', target: 100, actual: 35, status: 'Berjalan', due: '24 Jan 2025', color: 'orange' },
-  { name: 'PT Karya Utama', project: 'Jasa Konsultansi Perencanaan', person: 'Rizky Pratama', team: 'Fungsi IPDS', start: '06 Jan 2025', target: 100, actual: 0, status: 'Belum Mulai', due: '10 Feb 2025', color: 'blue' },
+  { name: 'PT Nusantara Data', project: 'Pengembangan Sistem Informasi', person: 'Andi Wijaya', team: 'Subbagian Umum', start: '02 Des 2026', target: 100, actual: 78, status: 'Berjalan', due: '28 Des 2026', color: 'teal' },
+  { name: 'CV Bina Karya', project: 'Pemeliharaan Infrastruktur', person: 'Maya Putri', team: 'Fungsi Statistik Produksi', start: '18 Okt 2026', target: 100, actual: 54, status: 'Berjalan', due: '14 Des 2026', color: 'violet' },
+  { name: 'PT Solusi Mandiri', project: 'Konsultansi Evaluasi', person: 'Fajar Nugroho', team: 'Fungsi Statistik Distribusi', start: '01 Des 2026', target: 100, actual: 100, status: 'Selesai', due: '20 Des 2026', color: 'blue' },
+  { name: 'CV Arunika Jaya', project: 'Penyediaan Alat Tulis Kantor', person: 'Nadia Safitri', team: 'Fungi Statistik Sosial', start: '12 Nov 2026', target: 100, actual: 35, status: 'Berjalan', due: '24 Des 2026', color: 'orange' },
+  { name: 'PT Karya Utama', project: 'Jasa Konsultansi Perencanaan', person: 'Rizky Pratama', team: 'Fungsi IPDS', start: '06 Jan 2026', target: 100, actual: 0, status: 'Belum Mulai', due: '10 Feb 2026', color: 'blue' },
 ]
 
 
