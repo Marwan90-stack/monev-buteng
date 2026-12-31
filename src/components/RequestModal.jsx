@@ -34,7 +34,7 @@ export function RequestModal({ section, draft, editing, onClose, onSave }) {
       <form onSubmit={submit}>
         <label>ID<input readOnly value={draft.id} /></label>
         {fields.map(([key, label, type = 'text'], index) => <label key={key}>
-          {label}{type === 'url' && ' (opsional)'}
+          <span className="field-label">{label}{type === 'url' && ' (opsional)'}</span>
           {type === 'select'
             ? <select name={key} defaultValue={draft.kind ?? letterTypes[0]} required>
                 {letterTypes.map(kind => <option key={kind}>{kind}</option>)}

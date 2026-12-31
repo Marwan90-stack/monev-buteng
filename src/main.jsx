@@ -234,7 +234,7 @@ function App() {
         <div className="sidebar-bottom">
           <button className={`nav-item ${activePage === 'help' ? 'active' : ''}`} onClick={() => handleNavigate('help')}><CircleHelp size={18} /><span>Pusat Bantuan</span></button>
           <button className="nav-item" onClick={() => { setPendingPage(null); setShowLoginModal(true) }}><LogIn size={18} /><span>Login</span></button>
-          <div className="profile-card"><div className="avatar avatar-small">AR</div><div><strong>{isAuthenticated ? 'Andi Ramadhan' : 'Pengunjung'}</strong><small>{isAuthenticated ? 'Administrator' : 'Belum login'}</small></div><MoreHorizontal size={18} /></div>
+          <div className="profile-card"><div className="avatar avatar-small">M</div><div><strong>{isAuthenticated ? 'Marwan' : 'Pengunjung'}</strong><small>{isAuthenticated ? 'Administrator' : 'Belum login'}</small></div><MoreHorizontal size={18} /></div>
           {isAuthenticated && <button className="logout-button" onClick={handleLogout}><LogOut size={16} /><span>Keluar dari akun</span></button>}
         </div>
       </aside>
@@ -252,7 +252,7 @@ function App() {
               <button className="icon-button notification-button" onClick={() => setShowNotifications(!showNotifications)}><Bell size={19} /><i /></button>
               {showNotifications && <div className="notification-popover"><strong>Notifikasi</strong><p>3 pengajuan membutuhkan persetujuan Anda.</p><button onClick={() => setShowNotifications(false)}>Tandai sudah dibaca</button></div>}
             </div>
-            <div className="profile-trigger-wrap"><button className="profile-trigger" onClick={() => setShowProfile((current) => !current)} aria-label="Tampilkan profil pengguna" aria-expanded={showProfile}><div className="top-avatar avatar">AR</div><ChevronDown size={15} className="chevron" /></button>{showProfile && <div className="profile-popover"><div className="profile-popover-head"><div className="avatar">AR</div><div><strong>{isAuthenticated ? 'Andi Ramadhan' : 'Pengunjung'}</strong><span>{isAuthenticated ? 'Administrator' : 'Belum login'}</span></div></div><div className="profile-details"><div><small>Nama</small><strong>{isAuthenticated ? 'Andi Ramadhan' : 'Pengunjung'}</strong></div><div><small>Jabatan</small><strong>{isAuthenticated ? 'Administrator' : 'Belum tersedia'}</strong></div><div><small>Role</small><strong>{isAuthenticated ? 'Administrator' : 'Pengunjung'}</strong></div></div></div>}</div>
+            <div className="profile-trigger-wrap"><button className="profile-trigger" onClick={() => setShowProfile((current) => !current)} aria-label="Tampilkan profil pengguna" aria-expanded={showProfile}><div className="top-avatar avatar">M</div><ChevronDown size={15} className="chevron" /></button>{showProfile && <div className="profile-popover"><div className="profile-popover-head"><div className="avatar">M</div><div><strong>{isAuthenticated ? 'Marwan' : 'Pengunjung'}</strong><span>{isAuthenticated ? 'Administrator' : 'Belum login'}</span></div></div><div className="profile-details"><div><small>Nama</small><strong>{isAuthenticated ? 'Marwan' : 'Pengunjung'}</strong></div><div><small>Jabatan</small><strong>{isAuthenticated ? 'Administrator' : 'Belum tersedia'}</strong></div><div><small>Role</small><strong>{isAuthenticated ? 'Administrator' : 'Pengunjung'}</strong></div></div></div>}</div>
           </div>
         </header>
 

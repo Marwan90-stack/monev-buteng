@@ -216,25 +216,25 @@ export function SpjMonitoring({ rows, setRows }) {
         <p className="modal-intro">ID dibuat otomatis. Tahun pencatatan mengikuti tanggal SPJ.</p>
         <form onSubmit={save}>
           <div className="date-fields">
-            <label>ID<input readOnly value={draft.id} /></label>
-            <label>KRO kegiatan<input autoFocus name="kro" defaultValue={draft.kro} required pattern=".*\S.*" /></label>
+            <label><span className="field-label">ID</span><input readOnly value={draft.id} /></label>
+            <label><span className="field-label">KRO kegiatan</span><input autoFocus name="kro" defaultValue={draft.kro} required pattern=".*\S.*" /></label>
           </div>
-          <label>Kategori<select name="category" required defaultValue={draft.category ?? ''}>
+          <label><span className="field-label">Kategori</span><select name="category" required defaultValue={draft.category ?? ''}>
             <option value="">Pilih kategori</option>
             {categories.map(category => <option key={category} value={category}>{category}</option>)}
           </select></label>
-          <label>Akun<input name="account" defaultValue={draft.account} required pattern=".*\S.*" placeholder="Masukkan kode akun" /></label>
-          <label>Tim<select name="team" required defaultValue={draft.team ?? ''}>
+          <label><span className="field-label">Akun</span><input name="account" defaultValue={draft.account} required pattern=".*\S.*" placeholder="Masukkan kode akun" /></label>
+          <label><span className="field-label">Tim</span><select name="team" required defaultValue={draft.team ?? ''}>
             <option value="">Pilih tim</option>
             {teams.map(team => <option key={team}>{team}</option>)}
           </select></label>
-          <label>Deskripsi kegiatan<input name="description" defaultValue={draft.description} required pattern=".*\S.*" /></label>
+          <label><span className="field-label">Deskripsi kegiatan</span><input name="description" defaultValue={draft.description} required pattern=".*\S.*" /></label>
           <div className="date-fields">
-            <label>Tanggal SPJ<input name="date" defaultValue={draft.date} type="date" required /></label>
-            <label>Tenggat<input name="deadline" defaultValue={draft.deadline} type="date" required /></label>
+            <label><span className="field-label">Tanggal SPJ</span><input name="date" defaultValue={draft.date} type="date" required /></label>
+            <label><span className="field-label">Tenggat</span><input name="deadline" defaultValue={draft.deadline} type="date" required /></label>
           </div>
-          <label>Link lokasi<input name="url" defaultValue={draft.url} type="url" pattern="https?://.+" placeholder="https://..." required /></label>
-          <label>Flag Status<select name="status" defaultValue={draft.status}>
+          <label><span className="field-label">Link lokasi</span><input name="url" defaultValue={draft.url} type="url" pattern="https?://.+" placeholder="https://..." required /></label>
+          <label><span className="field-label">Flag Status</span><select name="status" defaultValue={draft.status}>
             {statuses.map(status => <option key={status}>{status}</option>)}
           </select></label>
           <div className="modal-actions">

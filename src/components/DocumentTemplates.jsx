@@ -110,11 +110,11 @@ function TemplateModal({ draft, categories, onClose, onSave }) {
         <button className="icon-button" aria-label="Tutup" onClick={onClose}><X size={19} /></button>
       </div>
       <form onSubmit={onSave}>
-        <label>Kategori<input autoFocus required pattern=".*\S.*" name="category" list="template-categories"
+        <label><span className="field-label">Kategori</span><input autoFocus required pattern=".*\S.*" name="category" list="template-categories"
           defaultValue={draft.category} placeholder="Pilih atau ketik kategori" /></label>
         <datalist id="template-categories">{categories.map(item => <option value={item} key={item} />)}</datalist>
-        <label>Nama dokumen<input required pattern=".*\S.*" name="name" defaultValue={draft.name} placeholder="Contoh: Matriks petugas" /></label>
-        <label>Link template<input required={!draft.headers} name="url" type="url" pattern="https?://.+"
+        <label><span className="field-label">Nama dokumen</span><input required pattern=".*\S.*" name="name" defaultValue={draft.name} placeholder="Contoh: Matriks petugas" /></label>
+        <label><span className="field-label">Link template</span><input required={!draft.headers} name="url" type="url" pattern="https?://.+"
           title="Masukkan tautan http:// atau https://" defaultValue={draft.url} placeholder="https://..." /></label>
         {draft.headers && <p className="panel-intro">Kosongkan link untuk menggunakan contoh Excel bawaan.</p>}
         <div className="modal-actions">
