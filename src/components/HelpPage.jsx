@@ -32,6 +32,7 @@ const guides = [
     steps: [
       [Plus, sections.letters.title, `Pilih ${sections.letters.add}, lalu pilih jenis surat (${letterTypes.join(', ')}). Periksa nomor urut, isi nomor surat, tanggal, perihal, dan nama pengusul.`],
       [FileCheck2, sections.decisions.title, 'Pilih Usul SK. Periksa nomor urut, lalu isi tanggal surat, nomor surat, perihal, dan nama pengusul. Contoh nomor SK adalah 1/TAHUN 2026.'],
+      [Edit3, 'Link lokasi surat', 'Usulan surat dan SK bisa disimpan tanpa link. Setelah dokumen selesai, pilih Edit, tempel tautan, lalu simpan perubahan. Klik Buka surat untuk melihat dokumen.'],
       [Search, 'Referensi', 'Pilih Tambah Referensi untuk mencatat kode, klasifikasi keamanan, dan nama klasifikasi. Cari berdasarkan kode, nama, atau tingkat keamanan.'],
       [Edit3, 'Cari, ubah, atau hapus', 'Saring usulan menurut bulan, nomor, perihal, atau pengusul. Usulan Surat juga bisa disaring menurut jenis. Ketiga tabel menyediakan Edit, Hapus, dan Download Excel.'],
     ],

@@ -63,7 +63,7 @@ export function Administration({ requests, setRequests, references, setReference
       ['number', 'subject', 'requester'].every(key => contains(row[key], filters[key] ?? ''))
   })
   if (sort.key) {
-    matches.sort((a, b) => collator.compare(a[sort.key], b[sort.key]) * (sort.direction === 'asc' ? 1 : -1))
+    matches.sort((a, b) => collator.compare(a[sort.key] ?? '', b[sort.key] ?? '') * (sort.direction === 'asc' ? 1 : -1))
   }
   function handleSort(key) {
     setSort({ key, direction: sort.key === key && sort.direction === 'asc' ? 'desc' : 'asc' })
@@ -100,7 +100,7 @@ export function Administration({ requests, setRequests, references, setReference
 
   function download() {
     downloadExcel(section.title.toLowerCase().replaceAll(' ', '-') + '.xlsx',
-      columns.map(([, label]) => label), matches.map(row => columns.map(([key]) => row[key])))
+      columns.map(([, label]) => label), matches.map(row => columns.map(([key]) => row[key] ?? '')))
   }
 
   return <div className="page-wrap letters-page">
@@ -173,7 +173,11 @@ export function Administration({ requests, setRequests, references, setReference
           <tbody>
             {pageRows.map(row => <tr key={row.id}>
               {columns.map(([key]) => <td key={key} className={'letter-' + key}>
-                {key === 'date' ? dateFormat.format(new Date(row.date + 'T00:00:00')) : row[key]}
+                {key === 'documentUrl'
+                  ? /^https?:\/\//i.test(row.documentUrl)
+                    ? <a className="evidence-link" href={row.documentUrl} target="_blank" rel="noopener noreferrer">Buka surat</a>
+                    : 'Belum ada'
+                  : key === 'date' ? dateFormat.format(new Date(row.date + 'T00:00:00')) : row[key]}
               </td>)}
               <td><div className="row-actions">
                 <button className="more-button" title="Edit" aria-label={'Edit ' + row.id}

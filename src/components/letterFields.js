@@ -7,6 +7,7 @@ export const sections = {
       ['sequence', 'Nomor urut', 'number'], ['kind', 'Jenis surat', 'select'],
       ['number', 'Nomor surat'], ['date', 'Tanggal', 'date'],
       ['subject', 'Perihal'], ['requester', 'Nama pengusul'],
+      ['documentUrl', 'Link lokasi surat', 'url'],
     ],
   },
   decisions: {
@@ -14,6 +15,7 @@ export const sections = {
     fields: [
       ['sequence', 'Nomor urut', 'number'], ['date', 'Tanggal surat', 'date'],
       ['number', 'Nomor surat'], ['subject', 'Perihal surat'], ['requester', 'Nama pengusul'],
+      ['documentUrl', 'Link lokasi surat', 'url'],
     ],
   },
   references: {

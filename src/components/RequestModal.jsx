@@ -28,19 +28,22 @@ export function RequestModal({ section, draft, editing, onClose, onSave }) {
         </div>
         <button className="icon-button" aria-label="Tutup" onClick={onClose}><X size={19} /></button>
       </div>
-      <p className="modal-intro">ID dibuat otomatis. Lengkapi semua isian sebelum menyimpan.</p>
+      <p className="modal-intro">ID dibuat otomatis. {section === 'references'
+        ? 'Lengkapi semua isian sebelum menyimpan.'
+        : 'Link lokasi surat bisa ditambahkan melalui Edit setelah dokumen selesai.'}</p>
       <form onSubmit={submit}>
         <label>ID<input readOnly value={draft.id} /></label>
         {fields.map(([key, label, type = 'text'], index) => <label key={key}>
-          {label}
+          {label}{type === 'url' && ' (opsional)'}
           {type === 'select'
             ? <select name={key} defaultValue={draft.kind ?? letterTypes[0]} required>
                 {letterTypes.map(kind => <option key={kind}>{kind}</option>)}
               </select>
-            : <input autoFocus={index === 0} name={key} type={type} required
-                placeholder={section === 'decisions' && key === 'number' ? 'Contoh: 1/TAHUN 2026' : undefined}
+            : <input autoFocus={index === 0} name={key} type={type} required={type !== 'url'}
+                placeholder={type === 'url' ? 'https://...' : section === 'decisions' && key === 'number' ? 'Contoh: 1/TAHUN 2026' : undefined}
+                title={type === 'url' ? 'Gunakan tautan yang diawali https:// atau http://' : undefined}
                 min={type === 'number' ? 1 : undefined}
-                pattern={type === 'text' ? '.*\\S.*' : undefined}
+                pattern={type === 'url' ? 'https?://.+' : type === 'text' ? '.*\\S.*' : undefined}
                 defaultValue={draft[key] ?? (type === 'date' ? localDate() : '')} />}
         </label>)}
         <div className="modal-actions">
