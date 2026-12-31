@@ -85,7 +85,9 @@
   text-align: left;
   overflow-wrap: anywhere;
 }
-.calendar-popup ul { padding-left: 16px; margin: 6px 0 0; line-height: 1.65; }
+.calendar-popup ul { list-style: none; padding: 0; margin: 0; line-height: 1.5; }
+.calendar-popup li { border-top: 1px solid #42736b; margin-top: 7px; padding-top: 7px; }
+.calendar-popup li span { display: block; font-size: 11px; color: #c5e7de; margin-top: 2px; }
 @media (max-width: 520px) {
   .calendar-grid { gap: 4px; }
   .calendar-duty { padding: 8px 0 0; }

@@ -16,12 +16,12 @@ export function AssignmentCalendar({ assignments }) {
   const today = localDate()
   const firstColumn = (month.getDay() + 6) % 7
   const days = new Date(year, index + 1, 0).getDate()
-  const schedule = Array.from({ length: days }, () => new Set())
+  const schedule = Array.from({ length: days }, () => new Map())
   const first = localDate(month)
   const last = localDate(new Date(year, index, days))
   let nearest = null
 
-  for (const { name, start, due } of assignments) {
+  for (const { name, project, start, due } of assignments) {
     if (!name || !start || !due || due < start) continue
     if (due < first || start > last) {
       const candidate = firstOfMonth(new Date((due < first ? due : start) + 'T00:00:00'))
@@ -30,7 +30,11 @@ export function AssignmentCalendar({ assignments }) {
     }
     const from = start < first ? 1 : Number(start.slice(-2))
     const to = due > last ? days : Number(due.slice(-2))
-    for (let day = from; day <= to; day++) schedule[day - 1].add(name)
+    for (let day = from; day <= to; day++) {
+      const daily = schedule[day - 1]
+      if (!daily.has(name)) daily.set(name, new Set())
+      daily.get(name).add(project?.trim() || 'Kegiatan belum ditentukan')
+    }
   }
 
   const peak = Math.max(...schedule.map(names => names.size))
@@ -71,7 +75,10 @@ export function AssignmentCalendar({ assignments }) {
             {open === i && <div role="tooltip" id="duty-details" className="calendar-popup"
               style={column < 3 ? { left: 0 } : column > 3 ? { right: 0 } : { left: '50%', transform: 'translateX(-50%)' }}>
               <strong>{label}</strong>
-              <ul>{[...names].map(name => <li key={name}>{name}</li>)}</ul>
+              <ul>{[...names].map(([name, projects]) => <li key={name}>
+                <strong>{name}</strong>
+                {[...projects].map(project => <span key={project}>{project}</span>)}
+              </li>)}</ul>
             </div>}
           </> : i + 1}
         </div>
@@ -81,7 +88,7 @@ export function AssignmentCalendar({ assignments }) {
       {peak > 0
         ? <>
           <span className="calendar-scale">1 petugas <i aria-hidden="true" /> {scaleMax} petugas</span>
-          Sorot atau ketuk tanggal berwarna untuk melihat nama petugas.
+          Sorot atau ketuk tanggal berwarna untuk melihat petugas dan kegiatannya.
         </>
         : <>Tidak ada penugasan berjalan bulan ini.
           {nearest && <button className="text-button" onClick={() => navigate(nearest)}>Lihat {monthFormat.format(nearest)}</button>}
