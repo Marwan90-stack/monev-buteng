@@ -140,6 +140,7 @@ button { border: 0; cursor: pointer; }
     var(--chart-empty) var(--running-end) 100%);
   mask: radial-gradient(closest-side, transparent calc(100% - 13px), #000 calc(100% - 12px));
 }
+.yearly-donut .progress-tooltip { display: block; line-height: 1.6; text-align: left; }
 .yearly-donut strong { font-family: 'Plus Jakarta Sans'; font-size: 22px; }
 .yearly-donut small { color: #8fa09f; font-size: 9px; }
 .yearly-progress > p { color: #8c9b9c; font-size: 10px; line-height: 1.6; margin: 0 auto 17px; max-width: 220px; }

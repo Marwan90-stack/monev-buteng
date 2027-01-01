@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { attendance, employees, existingLocation, localDate } from './staffData.js'
 import { activityProgress } from './activityProgress.js'
 import { CompletionChart } from './CompletionChart.jsx'
+import { ActivityDonut } from './ActivityDonut.jsx'
 import { AssignmentCalendar } from './AssignmentCalendar.jsx'
 import { PaginatedTable } from './PaginatedTable.jsx'
 import {
@@ -285,6 +286,11 @@ const ownerOptions = ['Subbagian Umum', 'Fungsi Statistik Sosial', 'Fungsi Stati
 
 export function ActivityMonitoring({ activities, onActivitiesChange }) {
   const [activeTab, setActiveTab] = useState('ringkasan')
+  const [initialStatus, setInitialStatus] = useState('Semua')
+  function openList(status) {
+    setInitialStatus(status)
+    setActiveTab('daftar')
+  }
   const [showActivityModal, setShowActivityModal] = useState(false)
   const [editingActivity, setEditingActivity] = useState(null)
   const running = activities.filter(isRunning)
@@ -331,24 +337,35 @@ export function ActivityMonitoring({ activities, onActivitiesChange }) {
   }
 
   return <div className="page-wrap"><PageIntro eyebrow="MONITORING TAHUNAN" title="Monitoring Kegiatan Rutin" description="Pantau seluruh kegiatan rutin selama setahun secara teratur." />
-    <div className="activity-tabs"><button className={`activity-tab ${activeTab === 'ringkasan' ? 'active' : ''}`} onClick={() => setActiveTab('ringkasan')}>Ringkasan kegiatan</button><button className={`activity-tab ${activeTab === 'daftar' ? 'active' : ''}`} onClick={() => setActiveTab('daftar')}>Daftar kegiatan <b>{activities.length}</b></button></div>
-    {activeTab === 'ringkasan' ? <ActivitySummary running={running} completed={completed} upcoming={upcoming} total={activities.length} /> : <ActivityTable activities={activities} onAdd={() => { setEditingActivity(null); setShowActivityModal(true) }} onEdit={(activity) => { setEditingActivity(activity); setShowActivityModal(true) }} onDelete={handleDeleteActivity} onStatusChange={handleActivityStatusChange} />}
+    <div className="activity-tabs"><button className={`activity-tab ${activeTab === 'ringkasan' ? 'active' : ''}`} onClick={() => setActiveTab('ringkasan')}>Ringkasan kegiatan</button><button className={`activity-tab ${activeTab === 'daftar' ? 'active' : ''}`} onClick={() => openList('Semua')}>Daftar kegiatan <b>{activities.length}</b></button></div>
+    {activeTab === 'ringkasan' ? <ActivitySummary openList={openList} running={running} completed={completed} upcoming={upcoming} total={activities.length} /> : <ActivityTable initialStatus={initialStatus} activities={activities} onAdd={() => { setEditingActivity(null); setShowActivityModal(true) }} onEdit={(activity) => { setEditingActivity(activity); setShowActivityModal(true) }} onDelete={handleDeleteActivity} onStatusChange={handleActivityStatusChange} />}
     {showActivityModal && <ActivityModal key={editingActivity?.id ?? 'new'} activity={editingActivity} onClose={() => { setShowActivityModal(false); setEditingActivity(null) }} onSubmit={handleAddActivity} />}
   </div>
 }
 
-export function ActivitySummary({ running, completed, upcoming, total }) { 
-  const percent = count => count / Math.max(total, 1) * 100
-  return <><div className="activity-summary-grid"><div className="activity-summary-card total"><div className="stat-icon teal"><CalendarRange size={19} /></div><span>Total kegiatan tahun ini</span><strong>{total}</strong><small>seluruh kegiatan terdaftar</small></div><div className="activity-summary-card running"><div className="stat-icon orange"><Activity size={19} /></div><span>Sedang berjalan</span><strong>{running.length}</strong><small>perlu dipantau progresnya</small></div><div className="activity-summary-card done"><div className="stat-icon blue"><CheckCircle2 size={19} /></div><span>Sudah selesai</span><strong>{completed.length}</strong><small>kegiatan telah dituntaskan</small></div><div className="activity-summary-card upcoming"><div className="stat-icon violet"><Clock3 size={19} /></div><span>Belum mulai</span><strong>{upcoming.length}</strong><small>menunggu waktu pelaksanaan</small></div></div><div className="content-grid activity-summary-layout"><div className="panel"><PanelHeading title="Kegiatan yang perlu dipantau" action="Lihat daftar" />{running.map((activity) => <ActivityProgressRow key={activity.id} activity={activity} />)}</div><div className="panel yearly-progress"><PanelHeading title="Progres Kegiatan" /><div className="yearly-donut" style={{
-    '--completed-end': percent(completed.length) + '%',
-    '--running-end': percent(completed.length + running.length) + '%',
-    '--chart-empty': total ? 'var(--activity-upcoming)' : 'var(--line)',
-  }}><strong>{Math.round(percent(completed.length))}%</strong><small>selesai</small></div><p>Target kegiatan tahun ini terus dipantau agar seluruh pekerjaan berjalan sesuai rencana.</p><div className="yearly-legend"><span><i className="dot completed-dot" />Selesai <b>{completed.length}</b></span><span><i className="dot running-dot" />Berjalan <b>{running.length}</b></span><span><i className="dot upcoming-dot" />Belum mulai <b>{upcoming.length}</b></span></div></div></div></> }
+export function ActivitySummary({ running, completed, upcoming, total, openList }) {
+  return <>
+    <div className="stats-grid">
+      <StatCard icon={CalendarRange} tone="teal" label="Total kegiatan" value={total}
+        delta="Lihat semua" note="↗" onClick={() => openList('Semua')} />
+      <StatCard icon={Activity} tone="orange" label="Sedang berjalan" value={running.length}
+        delta="Lihat kegiatan" note="↗" onClick={() => openList('Berjalan')} />
+      <StatCard icon={CheckCircle2} tone="blue" label="Sudah selesai" value={completed.length}
+        delta="Lihat kegiatan" note="↗" onClick={() => openList('Selesai')} />
+      <StatCard icon={Clock3} tone="violet" label="Belum mulai" value={upcoming.length}
+        delta="Lihat kegiatan" note="↗" onClick={() => openList('Belum Mulai')} />
+    </div>
+    <div className="content-grid activity-summary-layout"><div className="panel"><PanelHeading title="Kegiatan yang perlu dipantau" action="Lihat daftar" onAction={() => openList("Berjalan")} />{running.map((activity) => <ActivityProgressRow key={activity.id} activity={activity} />)}</div><div className="panel yearly-progress"><PanelHeading title="Progres Kegiatan" />
+        <ActivityDonut completed={completed.length} running={running.length} upcoming={upcoming.length} />
+      </div>
+    </div>
+  </>
+}
 export function ActivityProgressRow({ activity }) { return <div className="activity-progress-row"><div className="activity-progress-icon"><CalendarDays size={16} /></div><div><strong>{activity.name}</strong><span>{activity.owner} · selesai {activity.end}</span><div className="progress-track"><div style={{ width: `${activity.progress}%` }} /></div></div><b>{activity.progress}%</b></div> }
-export function ActivityTable({ activities, onAdd, onEdit, onDelete, onStatusChange }) {
+export function ActivityTable({ activities, onAdd, onEdit, onDelete, onStatusChange, initialStatus = 'Semua' }) {
   const [openMenu, setOpenMenu] = useState(null)
   const [ownerFilter, setOwnerFilter] = useState('')
-  const [statusFilter, setStatusFilter] = useState('Semua')
+  const [statusFilter, setStatusFilter] = useState(initialStatus)
   const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' })
   const [page, setPage] = useState(1)
   const pageSize = 5
