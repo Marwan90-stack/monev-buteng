@@ -2,6 +2,13 @@ import { useState } from 'react'
 import { Activity, CheckCircle2, Clock3, Download, Edit3, ExternalLink, FileText, Plus, Trash2, X } from 'lucide-react'
 import { downloadExcel, SortableHeader, StatCard } from './all.jsx'
 import { PageIntro } from './PageIntro.jsx'
+import { uniqueROs } from './roOptions.js'
+import { ExpenseAccountField, useExpenseAccounts } from './ExpenseAccountField.jsx'
+
+function SpjAccountField({ current }) {
+  const source = useExpenseAccounts()
+  return <ExpenseAccountField current={current} source={source} />
+}
 
 const teams = ['Subbagian Umum', 'Fungsi Statistik Sosial', 'Fungsi Statistik Produksi',
   'Fungsi Statistik Distribusi', 'Fungsi Neraca Wilayah', 'Fungsi IPDS']
@@ -11,7 +18,8 @@ const dateFormat = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' })
 const displayDate = value => dateFormat.format(new Date(value + 'T00:00:00'))
 const yearOf = date => date.split('-')[0]
 const columns = [
-  ['id', 'ID'], ['kro', 'KRO kegiatan'], ['category', 'Kategori'], ['account', 'Akun'], ['team', 'Tim'],
+  ['id', 'ID'], ['ro', 'RO'], ['category', 'Kategori'], ['account', 'Akun'], ['team', 'Tim'],
+  ['proposerId', 'ID Pengusul'],
   ['description', 'Deskripsi kegiatan'], ['date', 'Tanggal SPJ'], ['deadline', 'Tenggat'],
   ['url', 'Link lokasi'], ['status', 'Flag Status'],
 ]
@@ -21,7 +29,7 @@ const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 
   'September', 'Oktober', 'November', 'Desember']
 const filterOptions = [
   ['category', 'Kategori', categories], ['month', 'Bulan', months],
-  ['team', 'Tim', teams], ['status', 'Status', statuses],
+  ['team', 'Tim', [...teams, 'Belum ditentukan']], ['status', 'Status', statuses],
 ]
 const emptyFilters = { category: '', month: '', team: '', status: '' }
 
@@ -37,7 +45,7 @@ export function createSampleSpj() {
     const category = (i + Math.floor(month / 3)) % categories.length
     const id = 'SPJ-' + String(i + 1).padStart(4, '0')
     return {
-      id, kro: team === 0 ? 'EBA' : 'BMA', account: accounts[category],
+      id, ro: team === 0 ? 'RO.001' : 'RO.002', account: accounts[category],
       category: categories[category], team: teams[team],
       description: activities[team] + ' — ' + months[month],
       date: period + (i % 2 ? '-16' : '-03'),
@@ -48,7 +56,8 @@ export function createSampleSpj() {
   })
 }
 
-export function SpjMonitoring({ rows, setRows }) {
+export function SpjMonitoring({ rows, setRows, roBudgets, currentUser }) {
+  const roOptions = uniqueROs(roBudgets)
   const [tab, setTab] = useState('summary')
   const currentYear = new Date().getFullYear()
   const [year, setYear] = useState(String(currentYear))
@@ -68,7 +77,7 @@ export function SpjMonitoring({ rows, setRows }) {
     (!filters.team || row.team === filters.team) &&
     (!filters.status || row.status === filters.status))
     .sort((a, b) => {
-      const order = collator.compare(a[sort.key], b[sort.key])
+      const order = collator.compare(a[sort.key] ?? '', b[sort.key] ?? '')
       return sort.direction === 'asc' ? order : -order
     })
   const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize))
@@ -87,7 +96,7 @@ export function SpjMonitoring({ rows, setRows }) {
     downloadExcel(
       `daftar-spj-${year}.xlsx`,
       columns.map(([, label]) => label),
-      filteredRows.map(row => columns.map(([key]) => row[key])),
+      filteredRows.map(row => columns.map(([key]) => row[key] ?? '')),
     )
   }
   function startAdding() {
@@ -100,12 +109,14 @@ export function SpjMonitoring({ rows, setRows }) {
   function save(event) {
     event.preventDefault()
     const data = Object.fromEntries(new FormData(event.currentTarget))
+    // TODO FastAPI: Tetapkan ID pengusul dari sesi terautentikasi pada POST, PUT dan PATCH.
+    data.proposerId = currentUser.id
     if (editing) {
       // TODO FastAPI: Kirim PUT /api/spj/{id} dan gunakan data hasil pembaruan.
       setRows(previous => previous.map(row => row.id === draft.id ? { ...row, ...data } : row))
     } else {
       // TODO FastAPI: Kirim data ke POST /api/spj dan gunakan ID dari respons server.
-      setRows(previous => [{ ...data, id: draft.id }, ...previous])
+      setRows(previous => [{ ...data, id: draft.id, team: currentUser.team || 'Belum ditentukan' }, ...previous])
     }
     setYear(yearOf(data.date))
     if (!editing || yearOf(data.date) !== year) setPage(1)
@@ -121,7 +132,7 @@ export function SpjMonitoring({ rows, setRows }) {
 
   function changeStatus(id, status) {
     // TODO FastAPI: Simpan status melalui PATCH /api/spj/{id}/status sebelum memperbarui tabel.
-    setRows(previous => previous.map(row => row.id === id ? { ...row, status } : row))
+    setRows(previous => previous.map(row => row.id === id ? { ...row, status, proposerId: currentUser.id } : row))
   }
 
   return <div className="page-wrap">
@@ -170,9 +181,10 @@ export function SpjMonitoring({ rows, setRows }) {
             <tbody>
               {visibleRows.map(row => <tr key={row.id}>
                 <td><strong className="id-text">{row.id}</strong></td>
-                <td>{row.kro}</td>
+                <td><span className="kind-label">{row.ro || 'Belum ditentukan'}</span></td>
                 <td><span className="kind-label">{row.category || '—'}</span></td>
                 <td>{row.account}</td><td>{row.team}</td>
+                <td>{row.proposerId ?? '—'}</td>
                 <td><strong>{row.description}</strong></td>
                 <td>{displayDate(row.date)}</td><td>{displayDate(row.deadline)}</td>
                 <td><a className="evidence-link" href={row.url} target="_blank" rel="noopener noreferrer">Buka link <ExternalLink size={11} /></a></td>
@@ -215,19 +227,22 @@ export function SpjMonitoring({ rows, setRows }) {
         </div>
         <p className="modal-intro">ID dibuat otomatis. Tahun pencatatan mengikuti tanggal SPJ.</p>
         <form onSubmit={save}>
-          <div className="date-fields">
-            <label><span className="field-label">ID</span><input readOnly value={draft.id} /></label>
-            <label><span className="field-label">KRO kegiatan</span><input autoFocus name="kro" defaultValue={draft.kro} required pattern=".*\S.*" /></label>
-          </div>
+          <label>ID<input readOnly value={draft.id} /></label>
+          <label><span className="field-label">RO</span>
+            <select autoFocus name="ro" defaultValue={draft.ro ?? ''} required>
+              <option value="">Pilih RO</option>
+              {draft.ro && !roOptions.some(item => item.code === draft.ro) &&
+                <option value={draft.ro}>{draft.ro} (tidak lagi terdaftar)</option>}
+              {roOptions.map(item => <option key={item.code} value={item.code}>{item.code} — {item.name}</option>)}
+            </select>
+          </label>
+          {!roOptions.length && <small>Tambahkan RO di Penggunaan Anggaran melalui tab Pagu per RO.</small>}
           <label><span className="field-label">Kategori</span><select name="category" required defaultValue={draft.category ?? ''}>
             <option value="">Pilih kategori</option>
             {categories.map(category => <option key={category} value={category}>{category}</option>)}
           </select></label>
-          <label><span className="field-label">Akun</span><input name="account" defaultValue={draft.account} required pattern=".*\S.*" placeholder="Masukkan kode akun" /></label>
-          <label><span className="field-label">Tim</span><select name="team" required defaultValue={draft.team ?? ''}>
-            <option value="">Pilih tim</option>
-            {teams.map(team => <option key={team}>{team}</option>)}
-          </select></label>
+          <SpjAccountField current={draft.account} />
+          <label>ID Pengusul<input readOnly value={currentUser.id} /></label>
           <label><span className="field-label">Deskripsi kegiatan</span><input name="description" defaultValue={draft.description} required pattern=".*\S.*" /></label>
           <div className="date-fields">
             <label><span className="field-label">Tanggal SPJ</span><input name="date" defaultValue={draft.date} type="date" required /></label>

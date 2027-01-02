@@ -52,7 +52,7 @@ const guides = [
     title: 'Monitoring Petugas', icon: Handshake, tone: 'orange',
     purpose: 'Sedang bertugas menampilkan petugas berstatus Berjalan. Kelola Petugas memuat semua penugasan.',
     steps: [
-      [Plus, 'Tambah petugas', 'Di Kelola Petugas, pilih Tambah petugas. Isi nama, kegiatan, penanggung jawab, tim, target, realisasi, tanggal mulai, tenggat, dan status. Jika kegiatan belum ada, tambahkan di Monitoring Kegiatan.'],
+      [Plus, 'Tambah petugas', 'Di Kelola Petugas, pilih Tambah petugas. Isi nama, pilih Pegawai Organik atau Mitra, lalu lengkapi kegiatan, penanggung jawab, tim, target, realisasi, tanggal mulai, tenggat, dan status. Jika kegiatan belum ada, tambahkan di Monitoring Kegiatan.'],
       [Edit3, 'Perbarui progres', 'Klik pensil untuk mengubah target atau realisasi. Progres dihitung dari realisasi dibagi target × 100%. Misalnya, 60 dari 80 berarti 75%.'],
       [Filter, 'Ubah status dan cari data', 'Flag Selesai menyamakan realisasi dengan target. Belum Mulai mengubahnya menjadi nol. Gabungkan filter kegiatan dan status sebelum memilih Download Excel.'],
       [Trash2, 'Hapus penugasan', 'Pilih tempat sampah di kolom Aksi, periksa nama petugas, lalu konfirmasi.'],
@@ -63,7 +63,7 @@ const guides = [
     purpose: 'Ringkasan anggaran menampilkan total pagu dan realisasi menurut kategori, program, rincian output (RO), sumber dana, dan metode pembayaran.',
     steps: [
       [Plus, 'Catat pagu per RO', 'Buka Pagu per RO dan pilih Tambah data. Masukkan kode RO, program, nama RO, dan total pagu dalam rupiah.'],
-      [Wallet, 'Rekam belanja baru', 'Di Daftar belanja, pilih Rekam belanja baru. Isi tanggal, uraian, kategori, program, RO, pelaksana atau vendor, dan nilai. Pilihan RO berasal dari tabel pagu.'],
+      [Wallet, 'Rekam belanja baru', 'Di Daftar belanja, pilih Rekam belanja baru. Isi tanggal, uraian, RO, kode akun, pelaksana atau vendor, dan nilai. Program otomatis mengikuti Pagu per RO dan kategori mengikuti kode akun.'],
       [Filter, 'Bedakan sumber dana dan metode', 'Pilih UP, TUP, LS, atau LS Bendahara sebagai sumber dana. Pilih Tunai, KKP, atau CMS sebagai metode pembayaran.'],
       [Download, 'Cari dan unduh belanja', 'Saring berdasarkan tanggal, uraian, kategori, atau pelaksana. Total mengikuti hasil filter. Download Excel menyimpan semua halaman sesuai filter dan urutan tabel. Pilih Reset filter untuk melihat seluruh belanja.'],
       [Edit3, 'Edit atau hapus', 'Gunakan kolom Aksi di Daftar belanja atau Pagu per RO. Setelah menyimpan atau menghapus, periksa kembali total di atas tabel.'],
@@ -73,7 +73,7 @@ const guides = [
     title: 'Monitoring SPJ', icon: FileCheck2, tone: 'blue',
     purpose: 'Pilih Tahun SPJ untuk melihat jumlah dokumen pertanggungjawaban per status. Ringkasan menampilkan SPJ berjalan serta SPJ yang belum mulai dan sudah jatuh tempo.',
     steps: [
-      [Plus, 'Tambah SPJ', 'Di Daftar SPJ pilih Tambah SPJ. Isi KRO kegiatan, kategori, akun, tim, deskripsi, tanggal SPJ, tenggat, link lokasi, dan status. Tahun mengikuti tanggal SPJ.'],
+      [Plus, 'Tambah SPJ', 'Di Daftar SPJ pilih Tambah SPJ. Pilih RO dari Pagu per RO, lalu isi kategori, akun, deskripsi, tanggal SPJ, tenggat, link lokasi, dan status. Tahun mengikuti tanggal SPJ. ID Pengusul otomatis mengikuti pengguna yang terakhir menyimpan data atau mengubah status.'],
       [Edit3, 'Perbarui atau hapus', 'Ubah Flag Status langsung di tabel. Untuk rincian lain pilih pensil. Gunakan tempat sampah untuk menghapus setelah memeriksa ID dan deskripsi.'],
       [Download, 'Cari dan unduh', 'Gabungkan filter kategori, bulan, tim, dan status. Download Excel mengikuti hasilnya. Reset filter menampilkan seluruh data tahun terpilih.'],
     ],
@@ -83,7 +83,7 @@ const guides = [
     purpose: 'Temukan dan unduh format dokumen kerja. Template contoh bukan formulir resmi kantor.',
     steps: [
       [Download, 'Cari dan unduh', 'Ketik kategori atau nama dokumen di pencarian atas. Pilih Unduh contoh untuk Excel atau Buka template untuk mengakses tautan yang disediakan.'],
-      [Plus, 'Tambah template', 'Isi kategori, nama dokumen, dan link yang dapat diakses tim. ID dibuat otomatis.'],
+      [Plus, 'Tambah template', 'Isi kategori, nama dokumen, dan link yang dapat diakses tim. Nama dan ID pengusul mengikuti akun yang login dan tidak berubah saat template diedit.'],
       [Edit3, 'Edit atau hapus', 'Pilih pensil untuk mengganti informasi atau link. Tombol tempat sampah menghapus entri dari daftar, bukan file aslinya.'],
     ],
   },

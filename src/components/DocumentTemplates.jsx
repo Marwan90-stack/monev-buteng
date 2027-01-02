@@ -12,11 +12,14 @@ export const sampleTemplates = [
   ['Petugas', 'Rekap hasil penugasan', ['Kegiatan', 'Petugas', 'Tanggal', 'Hasil', 'Satuan', 'Kendala', 'Tindak lanjut']],
 ].map(([category, name, headers], index) => ({ id: 'TPL-00' + (index + 1), category, name, headers, url: '' }))
 
-const columns = [['id', 'ID'], ['category', 'Kategori'], ['name', 'Nama dokumen'], ['url', 'Link template']]
+const columns = [['id', 'ID'], ['category', 'Kategori'], ['name', 'Nama dokumen'], ['url', 'Link template'], ['proposer', 'Pengusul']]
+const proposerLabel = row => row.proposer
+  ? row.proposer.name + ' (ID: ' + row.proposer.id + ')'
+  : row.headers ? 'Bawaan aplikasi' : 'Belum tercatat'
 const collator = new Intl.Collator('id-ID', { numeric: true, sensitivity: 'base' })
 const linkValue = row => row.url || row.name + '.xlsx'
 
-export function DocumentTemplates({ rows, setRows, searchTerm, setSearchTerm, notify }) {
+export function DocumentTemplates({ currentUser, rows, setRows, searchTerm, setSearchTerm, notify }) {
   const [draft, setDraft] = useState(null)
   const [sort, setSort] = useState({ key: null, direction: 'asc' })
   const [category, setCategory] = useState('')
@@ -25,7 +28,7 @@ export function DocumentTemplates({ rows, setRows, searchTerm, setSearchTerm, no
   const matches = rows.filter(row => (!category || row.category === category) &&
     [row.category, row.name].some(value => value.toLowerCase().includes(query)))
   if (sort.key) {
-    const value = row => sort.key === 'url' ? linkValue(row) : row[sort.key]
+    const value = row => sort.key === 'proposer' ? proposerLabel(row) : sort.key === 'url' ? linkValue(row) : row[sort.key]
     matches.sort((a, b) => collator.compare(value(a), value(b)) * (sort.direction === 'asc' ? 1 : -1))
   }
   function reset() {
@@ -41,7 +44,9 @@ export function DocumentTemplates({ rows, setRows, searchTerm, setSearchTerm, no
       setRows(current => current.map(row => row.id === draft.id ? { ...row, ...data } : row))
     } else {
       const next = Math.max(0, ...rows.map(row => Number(row.id.replace('TPL-', '')) || 0)) + 1
-      setRows(current => [{ ...data, id: 'TPL-' + String(next).padStart(3, '0') }, ...current])
+      // TODO FastAPI: Server menetapkan pengusul dari sesi saat POST, bukan dari isian form. PUT mempertahankan pengusul asli.
+      const proposer = { id: currentUser.id, name: currentUser.name }
+      setRows(current => [{ ...data, proposer, id: 'TPL-' + String(next).padStart(3, '0') }, ...current])
       setSort({ key: null, direction: 'asc' })
     }
     reset()
@@ -61,7 +66,7 @@ export function DocumentTemplates({ rows, setRows, searchTerm, setSearchTerm, no
     <section className="panel table-panel">
       <div className="table-toolbar">
         <strong>Daftar template dokumen</strong>
-        <button className="button button-primary" onClick={() => setDraft({})}><Plus size={16} />Tambah Template</button>
+        <button className="button button-primary" onClick={() => setDraft({ proposer: currentUser })}><Plus size={16} />Tambah Template</button>
       </div>
       <div className="letter-filters" role="search" aria-label="Pencarian template">
         <label>Kategori<select value={category} onChange={e => setCategory(e.target.value)}>
@@ -86,12 +91,13 @@ export function DocumentTemplates({ rows, setRows, searchTerm, setSearchTerm, no
                 Buka template <ExternalLink size={13} /></a>
               : <button className="text-button" title={linkValue(row)} onClick={() => downloadExcel(linkValue(row), row.headers, [])}>
                 <Download size={14} />Unduh contoh</button>}</td>
+            <td>{proposerLabel(row)}</td>
             <td><div className="row-actions">
               <button className="more-button" title="Edit template" aria-label={'Edit ' + row.name} onClick={() => setDraft(row)}><Edit3 size={16} /></button>
               <button className="more-button danger-action" title="Hapus template" aria-label={'Hapus ' + row.name} onClick={() => remove(row)}><Trash2 size={16} /></button>
             </div></td>
           </tr>)}
-          {!page.length && <tr><td colSpan={5} className="empty-state">{rows.length
+          {!page.length && <tr><td colSpan={6} className="empty-state">{rows.length
             ? 'Template tidak ditemukan. Coba reset filter.' : 'Belum ada template. Pilih Tambah Template untuk memulai.'}</td></tr>}
           </tbody>
         </table>}
@@ -110,6 +116,7 @@ function TemplateModal({ draft, categories, onClose, onSave }) {
         <button className="icon-button" aria-label="Tutup" onClick={onClose}><X size={19} /></button>
       </div>
       <form onSubmit={onSave}>
+        <label>Pengusul<input readOnly value={proposerLabel(draft)} /></label>
         <label><span className="field-label">Kategori</span><input autoFocus required pattern=".*\S.*" name="category" list="template-categories"
           defaultValue={draft.category} placeholder="Pilih atau ketik kategori" /></label>
         <datalist id="template-categories">{categories.map(item => <option value={item} key={item} />)}</datalist>

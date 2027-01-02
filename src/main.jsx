@@ -50,6 +50,8 @@ import { StaffActivityModal } from './components/StaffActivityModal.jsx'
 import { AccessNotice } from './components/AccessNotice.jsx'
 import { LoginModal } from './components/LoginModal.jsx'
 
+// TODO FastAPI: Gunakan id dan name dari profil GET /api/auth/me setelah login dan saat memulihkan sesi.
+const demoUser = { id: 'admin', name: 'Marwan' }
 const navItems = [
   { id: 'dashboard', label: 'Ringkasan', icon: LayoutDashboard },
   { id: 'pegawai', label: 'Aktivitas Pegawai', icon: Users },
@@ -81,20 +83,20 @@ const initialRequests = [
 
 // TODO API FastAPI: Ganti data lokal ini dengan GET /api/administrasi/partners agar tabel selalu menampilkan data terbaru dari server.
 const allPartners = [
-  { name: 'PT Nusantara Data', project: 'Pengembangan Sistem Informasi', person: 'Andi Wijaya', team: 'Subbagian Umum', start: '02 Des 2026', target: 100, actual: 78, status: 'Berjalan', due: '28 Des 2026', color: 'teal' },
-  { name: 'CV Bina Karya', project: 'Pemeliharaan Infrastruktur', person: 'Maya Putri', team: 'Fungsi Statistik Produksi', start: '18 Okt 2026', target: 100, actual: 54, status: 'Berjalan', due: '14 Des 2026', color: 'violet' },
-  { name: 'PT Solusi Mandiri', project: 'Konsultansi Evaluasi', person: 'Fajar Nugroho', team: 'Fungsi Statistik Distribusi', start: '01 Des 2026', target: 100, actual: 100, status: 'Selesai', due: '20 Des 2026', color: 'blue' },
-  { name: 'CV Arunika Jaya', project: 'Penyediaan Alat Tulis Kantor', person: 'Nadia Safitri', team: 'Fungi Statistik Sosial', start: '12 Nov 2026', target: 100, actual: 35, status: 'Berjalan', due: '24 Des 2026', color: 'orange' },
-  { name: 'PT Karya Utama', project: 'Jasa Konsultansi Perencanaan', person: 'Rizky Pratama', team: 'Fungsi IPDS', start: '06 Jan 2026', target: 100, actual: 0, status: 'Belum Mulai', due: '10 Feb 2026', color: 'blue' },
+  { name: 'PT Nusantara Data', staffType: 'Mitra', project: 'Pengembangan Sistem Informasi', person: 'Andi Wijaya', team: 'Subbagian Umum', start: '02 Des 2026', target: 100, actual: 78, status: 'Berjalan', due: '28 Des 2026', color: 'teal' },
+  { name: 'CV Bina Karya', staffType: 'Mitra', project: 'Pemeliharaan Infrastruktur', person: 'Maya Putri', team: 'Fungsi Statistik Produksi', start: '18 Okt 2026', target: 100, actual: 54, status: 'Berjalan', due: '14 Des 2026', color: 'violet' },
+  { name: 'PT Solusi Mandiri', staffType: 'Mitra', project: 'Konsultansi Evaluasi', person: 'Fajar Nugroho', team: 'Fungsi Statistik Distribusi', start: '01 Des 2026', target: 100, actual: 100, status: 'Selesai', due: '20 Des 2026', color: 'blue' },
+  { name: 'CV Arunika Jaya', staffType: 'Mitra', project: 'Penyediaan Alat Tulis Kantor', person: 'Nadia Safitri', team: 'Fungi Statistik Sosial', start: '12 Nov 2026', target: 100, actual: 35, status: 'Berjalan', due: '24 Des 2026', color: 'orange' },
+  { name: 'PT Karya Utama', staffType: 'Mitra', project: 'Jasa Konsultansi Perencanaan', person: 'Rizky Pratama', team: 'Fungsi IPDS', start: '06 Jan 2026', target: 100, actual: 0, status: 'Belum Mulai', due: '10 Feb 2026', color: 'blue' },
 ]
 
 
 // Data dummy untuk belanja dan pagu RO. Data ini hanya untuk demo dan akan diganti dengan API FastAPI saat backend siap.
 // TODO API FastAPI: Ganti data lokal ini dengan GET /api/administrasi/expenses agar tabel selalu menampilkan data terbaru dari server.
 const initialExpenses = [
-  { id: 'BLJ/2024/041', date: '18 Des 2024', description: 'Pengadaan ATK rapat koordinasi', category: '52 - Belanja Barang', program: 'Program Dukungan Manajemen', ro: 'RO.001', sourceFund: 'LS', paymentMethod: 'CMS', vendor: 'CV Arunika Jaya', amount: 12500000 },
-  { id: 'BLJ/2024/040', date: '16 Des 2024', description: 'Perjalanan dinas monitoring mitra', category: '52 - Belanja Barang', program: 'Program Penyediaan dan Pelayanan Informasi Statistik', ro: 'RO.002', sourceFund: 'UP', paymentMethod: 'Tunai', vendor: 'Rudi Hartono', amount: 8400000 },
-  { id: 'BLJ/2024/039', date: '12 Des 2024', description: 'Konsumsi rapat evaluasi bulanan', category: '52 - Belanja Barang', program: 'Program Dukungan Manajemen', ro: 'RO.003', sourceFund: 'TUP', paymentMethod: 'KKP', vendor: 'PT Sajian Nusantara', amount: 6750000 },
+  { id: 'BLJ/2024/041', date: '18 Des 2024', description: 'Pengadaan ATK rapat koordinasi', ro: 'RO.001', account: '521211', sourceFund: 'LS', paymentMethod: 'CMS', vendor: 'CV Arunika Jaya', amount: 12500000 },
+  { id: 'BLJ/2024/040', date: '16 Des 2024', description: 'Perjalanan dinas monitoring mitra', ro: 'RO.002', account: '524111', sourceFund: 'UP', paymentMethod: 'Tunai', vendor: 'Rudi Hartono', amount: 8400000 },
+  { id: 'BLJ/2024/039', date: '12 Des 2024', description: 'Konsumsi rapat evaluasi bulanan', ro: 'RO.003', account: '521219', sourceFund: 'TUP', paymentMethod: 'KKP', vendor: 'PT Sajian Nusantara', amount: 6750000 },
 ]
 
 const initialROBudgets = [
@@ -151,7 +153,9 @@ function App() {
   const [searchTerm, setSearchTerm] = useState('')
   const [isDarkMode, setIsDarkMode] = useState(() => localStorage.getItem('ruang-monev-theme') === 'dark')
   // TODO API FastAPI: Ganti pemulihan status lokal ini dengan pemeriksaan access token melalui GET /api/auth/me.
-  const [isAuthenticated, setIsAuthenticated] = useState(() => localStorage.getItem('ruang-monev-authenticated') === 'true')
+  const [currentUser, setCurrentUser] = useState(() =>
+    localStorage.getItem('ruang-monev-authenticated') === 'true' ? demoUser : null)
+  const isAuthenticated = Boolean(currentUser)
   const [showLoginModal, setShowLoginModal] = useState(false)
   const [showAccessNotice, setShowAccessNotice] = useState(false)
   const [pendingPage, setPendingPage] = useState(null)
@@ -189,8 +193,8 @@ function App() {
   // TODO API FastAPI: Ganti validasi lokal ini dengan POST /api/auth/login dan simpan access token secara aman.
   // TODO API FastAPI: Setelah berhasil login, ambil profil pengguna dari GET /api/auth/me untuk menampilkan nama dan peran.
   const handleLogin = ({ username, password }) => {
-    if (username !== 'admin' || password !== 'monev2024') return { success: false, message: 'Username atau password belum benar.' }
-    setIsAuthenticated(true)
+    if (username !== demoUser.id || password !== 'monev2024') return { success: false, message: 'Username atau password belum benar.' }
+    setCurrentUser(demoUser)
     localStorage.setItem('ruang-monev-authenticated', 'true')
     setActivePage('dashboard')
     setPendingPage(null)
@@ -201,7 +205,7 @@ function App() {
 
   const handleLogout = () => {
     // TODO API FastAPI: Panggil POST /api/auth/logout dan hapus access token saat backend autentikasi sudah tersedia.
-    setIsAuthenticated(false)
+    setCurrentUser(null)
     localStorage.removeItem('ruang-monev-authenticated')
     setActivePage('dashboard')
     setToast('Anda sudah keluar dari akun.')
@@ -236,7 +240,7 @@ function App() {
         <div className="sidebar-bottom">
           <button className={`nav-item ${activePage === 'help' ? 'active' : ''}`} onClick={() => handleNavigate('help')}><CircleHelp size={18} /><span>Pusat Bantuan</span></button>
           <button className="nav-item" onClick={() => { setPendingPage(null); setShowLoginModal(true) }}><LogIn size={18} /><span>Login</span></button>
-          <div className="profile-card"><div className="avatar avatar-small">M</div><div><strong>{isAuthenticated ? 'Marwan' : 'Pengunjung'}</strong><small>{isAuthenticated ? 'Administrator' : 'Belum login'}</small></div><MoreHorizontal size={18} /></div>
+          <div className="profile-card"><div className="avatar avatar-small">M</div><div><strong>{currentUser?.name ?? 'Pengunjung'}</strong><small>{isAuthenticated ? 'Administrator' : 'Belum login'}</small></div><MoreHorizontal size={18} /></div>
           {isAuthenticated && <button className="logout-button" onClick={handleLogout}><LogOut size={16} /><span>Keluar dari akun</span></button>}
         </div>
       </aside>
@@ -254,7 +258,7 @@ function App() {
               <button className="icon-button notification-button" onClick={() => setShowNotifications(!showNotifications)}><Bell size={19} /><i /></button>
               {showNotifications && <div className="notification-popover"><strong>Notifikasi</strong><p>3 pengajuan membutuhkan persetujuan Anda.</p><button onClick={() => setShowNotifications(false)}>Tandai sudah dibaca</button></div>}
             </div>
-            <div className="profile-trigger-wrap"><button className="profile-trigger" onClick={() => setShowProfile((current) => !current)} aria-label="Tampilkan profil pengguna" aria-expanded={showProfile}><div className="top-avatar avatar">M</div><ChevronDown size={15} className="chevron" /></button>{showProfile && <div className="profile-popover"><div className="profile-popover-head"><div className="avatar">M</div><div><strong>{isAuthenticated ? 'Marwan' : 'Pengunjung'}</strong><span>{isAuthenticated ? 'Administrator' : 'Belum login'}</span></div></div><div className="profile-details"><div><small>Nama</small><strong>{isAuthenticated ? 'Marwan' : 'Pengunjung'}</strong></div><div><small>Jabatan</small><strong>{isAuthenticated ? 'Administrator' : 'Belum tersedia'}</strong></div><div><small>Role</small><strong>{isAuthenticated ? 'Administrator' : 'Pengunjung'}</strong></div></div></div>}</div>
+            <div className="profile-trigger-wrap"><button className="profile-trigger" onClick={() => setShowProfile((current) => !current)} aria-label="Tampilkan profil pengguna" aria-expanded={showProfile}><div className="top-avatar avatar">M</div><ChevronDown size={15} className="chevron" /></button>{showProfile && <div className="profile-popover"><div className="profile-popover-head"><div className="avatar">M</div><div><strong>{currentUser?.name ?? 'Pengunjung'}</strong><span>{isAuthenticated ? 'Administrator' : 'Belum login'}</span></div></div><div className="profile-details"><div><small>Nama</small><strong>{currentUser?.name ?? 'Pengunjung'}</strong></div><div><small>Jabatan</small><strong>{isAuthenticated ? 'Administrator' : 'Belum tersedia'}</strong></div><div><small>Role</small><strong>{isAuthenticated ? 'Administrator' : 'Pengunjung'}</strong></div></div></div>}</div>
           </div>
         </header>
 
@@ -271,8 +275,8 @@ function App() {
         {activePage === 'anggaran' && <BudgetMonitoring expenses={expenses} setExpenses={setExpenses}
           roBudgets={roBudgets} setRoBudgets={setRoBudgets} />}
         {activePage === 'pegawai' && <StaffActivity staffLogs={staffLogs} setStaffLogs={setStaffLogs} />}
-        {activePage === 'spj' && <SpjMonitoring rows={spjRows} setRows={setSpjRows} />}
-        {activePage === 'templates' && <DocumentTemplates rows={templates} setRows={setTemplates}
+        {activePage === 'spj' && currentUser && <SpjMonitoring currentUser={currentUser} rows={spjRows} setRows={setSpjRows} roBudgets={roBudgets} />}
+        {activePage === 'templates' && currentUser && <DocumentTemplates currentUser={currentUser} rows={templates} setRows={setTemplates}
           searchTerm={searchTerm} setSearchTerm={setSearchTerm} notify={setToast} />}
         {activePage === 'admin' && <AdminPage onNavigate={handleNavigate} />}
         {activePage === 'help' && <HelpPage />}
